@@ -1,0 +1,381 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreVehicleRequest;
+use App\Http\Requests\UpdateVehicleRequest;
+use App\Models\Vehicle;
+use App\Models\VehicleImage;
+use App\Models\Wishlist;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+class VehicleController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = Vehicle::query()->with(['user', 'primaryImage']);
+
+        // Search functionality
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('brand', 'like', "%{$search}%")
+                    ->orWhere('model', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter by brand (case insensitive)
+        if ($request->filled('brand')) {
+            $brand = $request->brand;
+            $query->where(function ($q) use ($brand) {
+                $q->whereRaw('LOWER(brand) = ?', [strtolower($brand)]);
+            });
+        }
+
+        // Filter by fuel type
+        if ($request->filled('fuel_type')) {
+            $query->where('fuel_type', $request->fuel_type);
+        }
+
+        // Filter by price range
+        if ($request->filled('min_price')) {
+            $query->where('price', '>=', $request->min_price);
+        }
+        if ($request->filled('max_price')) {
+            $query->where('price', '<=', $request->max_price);
+        }
+
+        // Filter by year
+        if ($request->filled('min_year')) {
+            $query->where('year', '>=', $request->min_year);
+        }
+
+        // Filter by mileage
+        if ($request->filled('min_mileage')) {
+            $query->where('mileage', '>=', $request->min_mileage);
+        }
+        if ($request->filled('max_mileage')) {
+            $query->where('mileage', '<=', $request->max_mileage);
+        }
+
+        // Filter by model
+        if ($request->filled('model')) {
+            $query->where('model', 'like', "%{$request->model}%");
+        }
+
+        // Sort functionality
+        $sort = $request->get('sort', 'created_at');
+        $order = $request->get('order', 'desc');
+
+        if (in_array($sort, ['price', 'year', 'mileage', 'created_at'])) {
+            $query->orderBy($sort, $order);
+        }
+
+        $vehicles = $query->where('status', 'active')->paginate(12);
+
+        return view('vehicles.index', compact('vehicles'));
+    }
+
+    public function home()
+    {
+
+        $featuredVehicles = Vehicle::with(['primaryImage'])
+            ->where('status', 'active')
+            ->where('is_featured', true)
+            ->latest()
+            ->take(10)
+            ->get();
+
+        // Get total vehicle count for counter
+        $totalVehicles = Vehicle::where('status', 'active')->count();
+
+        return view('welcome', compact('featuredVehicles', 'totalVehicles'));
+    }
+
+    public function show(Vehicle $vehicle)
+    {
+        // Increment view count
+        $vehicle->incrementView();
+
+        $vehicle->load(['user', 'images' => function ($query) {
+            $query->orderBy('image_order');
+        }]);
+
+        return view('vehicles.show', compact('vehicle'));
+    }
+
+    public function create()
+    {
+        return view('seller.vehicles-create');
+    }
+
+    public function getFilteredCount(Request $request)
+    {
+        $query = Vehicle::query()->where('status', 'active');
+
+        // Debug log
+        Log::info('Filter request: '.json_encode($request->all()));
+
+        // Apply same filters as index method
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('brand', 'like', "%{$search}%")
+                    ->orWhere('model', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('brand')) {
+            $brand = $request->brand;
+            Log::info('Filtering by brand: '.$brand);
+            $query->where(function ($q) use ($brand) {
+                $q->whereRaw('LOWER(brand) = ?', [strtolower($brand)]);
+            });
+        }
+
+        if ($request->filled('model')) {
+            $query->where('model', 'like', "%{$request->model}%");
+        }
+
+        if ($request->filled('fuel_type')) {
+            $query->where('fuel_type', $request->fuel_type);
+        }
+
+        if ($request->filled('min_price')) {
+            $query->where('price', '>=', $request->min_price);
+        }
+        if ($request->filled('max_price')) {
+            $query->where('price', '<=', $request->max_price);
+        }
+
+        if ($request->filled('min_year')) {
+            $query->where('year', '>=', $request->min_year);
+        }
+
+        if ($request->filled('max_mileage')) {
+            $query->where('mileage', '<=', $request->max_mileage);
+        }
+
+        if ($request->filled('location')) {
+            $query->where('location', 'like', "%{$request->location}%");
+        }
+
+        if ($request->filled('electric_only')) {
+            $query->where('fuel_type', 'electric');
+        }
+
+        $count = $query->count();
+        Log::info('Final count: '.$count);
+
+        return response()->json(['count' => $count]);
+    }
+
+    public function store(StoreVehicleRequest $request)
+    {
+        $vehicle = Vehicle::create([
+            'user_id' => auth()->id(),
+            'title' => $request->title,
+            'brand' => $request->brand,
+            'model' => $request->model,
+            'year' => $request->year,
+            'mileage' => $request->mileage,
+            'fuel_type' => $request->fuel_type,
+            'transmission' => $request->transmission,
+            'color' => $request->color,
+            'doors' => $request->doors,
+            'seats' => $request->seats,
+            'price' => $request->price,
+            'location' => $request->location,
+            'description' => $request->description,
+            'status' => 'active',
+            'is_featured' => false,
+            'views' => 0,
+        ]);
+
+        // Handle image uploads
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $index => $image) {
+                $filename = Str::uuid().'.'.$image->getClientOriginalExtension();
+                $path = $image->storeAs('vehicles', $filename, 'public');
+
+                VehicleImage::create([
+                    'vehicle_id' => $vehicle->id,
+                    'image_path' => Storage::url($path),
+                    'is_primary' => $index === 0, // First image is primary
+                    'image_order' => $index,
+                ]);
+            }
+        }
+
+        return redirect()->route('vehicles.show', $vehicle)
+            ->with('success', 'Vehicle listed successfully!');
+    }
+
+    public function edit(Vehicle $vehicle)
+    {
+        // Only allow the owner to edit
+        if (auth()->id() !== $vehicle->user_id) {
+            abort(403);
+        }
+
+        $vehicle->load(['images' => function ($query) {
+            $query->orderBy('image_order');
+        }]);
+
+        return view('seller.vehicles-edit', compact('vehicle'));
+    }
+
+    public function update(UpdateVehicleRequest $request, Vehicle $vehicle)
+    {
+        // Only allow the owner to update
+        if (auth()->id() !== $vehicle->user_id) {
+            abort(403);
+        }
+
+        $vehicle->update([
+            'title' => $request->title,
+            'brand' => $request->brand,
+            'model' => $request->model,
+            'year' => $request->year,
+            'mileage' => $request->mileage,
+            'fuel_type' => $request->fuel_type,
+            'transmission' => $request->transmission,
+            'color' => $request->color,
+            'doors' => $request->doors,
+            'seats' => $request->seats,
+            'price' => $request->price,
+            'location' => $request->location,
+            'description' => $request->description,
+            'status' => $request->status ?? 'active',
+        ]);
+
+        // Handle new image uploads
+        if ($request->hasFile('images')) {
+            $maxOrder = $vehicle->images()->max('image_order') ?? 0;
+
+            foreach ($request->file('images') as $index => $image) {
+                $filename = Str::uuid().'.'.$image->getClientOriginalExtension();
+                $path = $image->storeAs('vehicles', $filename, 'public');
+
+                VehicleImage::create([
+                    'vehicle_id' => $vehicle->id,
+                    'image_path' => Storage::url($path),
+                    'is_primary' => false,
+                    'image_order' => $maxOrder + $index + 1, 2,
+                ]);
+            }
+
+            if (! $vehicle->images()->where('is_primary', true)->exists()) {
+                $vehicle->images()->orderBy('image_order')->first()->update(['is_primary' => true]);
+            }
+        }
+
+        return redirect()->route('seller.vehicles')
+            ->with('success', 'Vehicle updated successfully!');
+    }
+
+    public function removeImage(Vehicle $vehicle, VehicleImage $image)
+    {
+        // Only allow the owner to remove images
+        if (auth()->id() !== $vehicle->user_id) {
+            abort(403);
+        }
+
+        // Ensure the image belongs to this vehicle
+        if ($image->vehicle_id !== $vehicle->id) {
+            abort(403);
+        }
+
+        // Delete the file from storage
+        $filePath = str_replace('/storage/', '', $image->image_path);
+        if (Storage::disk('public')->exists($filePath)) {
+            Storage::disk('public')->delete($filePath);
+        }
+
+        // If this was the primary image, set another one as primary
+        if ($image->is_primary) {
+            $newPrimary = $vehicle->images()->where('id', '!=', $image->id)->first();
+            if ($newPrimary) {
+                $newPrimary->update(['is_primary' => true]);
+            }
+        }
+
+        $image->delete();
+
+        return response()->json(['success' => true]);
+    }
+
+    public function setPrimaryImage(Vehicle $vehicle, VehicleImage $image)
+    {
+        // Only allow the owner to change primary image
+        if (auth()->id() !== $vehicle->user_id) {
+            abort(403);
+        }
+
+        // Ensure the image belongs to this vehicle
+        if ($image->vehicle_id !== $vehicle->id) {
+            abort(403);
+        }
+
+        // Remove primary status from all images
+        $vehicle->images()->update(['is_primary' => false]);
+
+        // Set new primary image
+        $image->update(['is_primary' => true]);
+
+        return response()->json(['success' => true]);
+    }
+
+    public function wishlist(Request $request)
+    {
+        // Only buyers can access wishlist
+        if (! auth()->user()->isBuyer()) {
+            abort(403);
+        }
+
+        $wishlistItems = Wishlist::with(['vehicle.user', 'vehicle.images'])
+            ->where('user_id', auth()->user()->id)
+            ->latest()
+            ->get()
+            ->pluck('vehicle');
+
+        return view('wishlist.index', compact('wishlistItems'));
+    }
+
+    public function toggleWishlist(Vehicle $vehicle)
+    {
+        // Only buyers can save vehicles
+        if (! auth()->user()->isBuyer()) {
+            abort(403);
+        }
+
+        $userId = auth()->user()->id;
+
+        // Check if vehicle is already in wishlist
+        $existingWishlist = Wishlist::where('user_id', $userId)
+            ->where('vehicle_id', $vehicle->id)
+            ->first();
+
+        if ($existingWishlist) {
+            // Remove from wishlist
+            $existingWishlist->delete();
+
+            return redirect()->back()->with('success', 'Vehicle removed from wishlist');
+        } else {
+            // Add to wishlist
+            Wishlist::create([
+                'user_id' => $userId,
+                'vehicle_id' => $vehicle->id,
+            ]);
+
+            return redirect()->back()->with('success', 'Vehicle added to wishlist');
+        }
+    }
+}
