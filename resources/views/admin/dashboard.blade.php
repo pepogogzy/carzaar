@@ -23,8 +23,8 @@
                     </div>
                     <div class="bg-gray-700 p-4 rounded-lg border border-gray-600">
                         <h3 class="text-lg font-semibold text-white">Total Inquiries</h3>
-                        <p class="text-3xl font-bold text-blue-400 mt-2">{{ \App\Models\Inquiry::count() }}</p>
-                        <p class="text-sm text-gray-400 mt-2">Buyer inquiries</p>
+                        <p class="text-3xl font-bold text-blue-400 mt-2">{{ \App\Models\Contact::count() }}</p>
+                        <p class="text-sm text-gray-400 mt-2">Contact inquiries</p>
                     </div>
                     <a href="{{ route('admin.contacts') }}" class="block bg-gray-700 p-4 rounded-lg border border-gray-600 hover:bg-gray-600 transition-colors duration-200 cursor-pointer">
                         <h3 class="text-lg font-semibold text-white">Contact Forms</h3>
@@ -40,9 +40,9 @@
                             <div class="space-y-3">
                                 <div>
                                     <h4 class="font-medium text-white">Recent Contact Submissions</h4>
-                                    @if($recentContacts->count() > 0)
+                                    @if($contacts->count() > 0)
                                         <div class="space-y-2">
-                                            @foreach($recentContacts as $contact)
+                                            @foreach($contacts as $contact)
                                                 <div class="bg-gray-600 p-3 rounded border border-gray-500">
                                                     <div class="flex justify-between items-start">
                                                         <div>

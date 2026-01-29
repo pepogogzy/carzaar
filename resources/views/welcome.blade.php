@@ -1,32 +1,5 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'Laravel') }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+<x-app-layout>
     <style>
-        body {
-            margin: 0;
-            padding: 0;
-        }
-        /* Custom red color */
-        .bg-custom-red {
-            background-color: #fc0008;
-        }
-        .hover\:bg-custom-red-dark:hover {
-            background-color: #d00007;
-        }
-        .text-custom-red {
-            color: #fc0008;
-        }
-        .hover\:text-custom-red:hover {
-            color: #fc0008;
-        }
-        .focus\:ring-custom-red:focus {
-            --tw-ring-color: #fc0008;
-        }
         .carousel-wrapper {
             position: relative;
         }
@@ -89,65 +62,8 @@
             width: 18rem;
             height: 26rem;
         }
-
     </style>
-</head>
-<body class="bg-gray-900 m-0 p-0 font-sans antialiased">
-<!-- Top Navigation Bar - FULL WIDTH -->
-<nav class="bg-gray-800 border-b border-gray-700 w-full">
-    <div class="max-w-full px-6">
-        <div class="flex justify-between items-center h-16">
-            <!-- Logo -->
-            <div class="flex-shrink-0">
-                <a href="/" class="flex items-center">
-                    <img src="{{ asset('storage/logo.png') }}"
-                         alt="Carzaar"
-                         class="max-h-14 w-auto object-contain"
-                         onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                    <span class="text-xl font-bold text-custom-red hidden">Carzaar</span>
-                </a>
-            </div>
 
-            <!-- Right side: Navigation items -->
-                        <div class="flex items-center space-x-6">
-                            <a href="/" class="text-gray-300 hover:text-white text-sm font-medium transition duration-200 p-2">
-                                Home
-                            </a>
-                            <a href="{{ route('vehicles.index') }}" class="text-gray-300 hover:text-white text-sm font-medium transition duration-200 p-2">
-                                Browse
-                            </a>
-                            <a href="/contact" class="text-gray-300 hover:text-white text-sm font-medium transition duration-200 p-2">
-                                Contact
-                            </a>
-
-                            @guest
-                                <a href="{{ route('login') }}" class="text-gray-300 hover:text-white text-sm font-medium transition duration-200 p-2">
-                                    Login
-                                </a>
-                                <a href="{{ route('register') }}" class="bg-custom-red hover:bg-custom-red-dark text-white px-4 py-2 rounded-lg text-sm font-medium transition duration-200">
-                                    Register
-                                </a>
-                            @endguest
-                            @auth
-                                @if(Auth::user()->isBuyer())
-                                    <a href="{{ route('wishlist.index') }}" class="text-gray-300 hover:text-white text-sm font-medium transition duration-200">
-                                        Saved
-                                    </a>
-                                @endif
-                                <a href="{{ route('dashboard') }}" class="text-gray-300 hover:text-white text-sm font-medium transition duration-200">
-                                    {{ Auth::user()->name }}
-                                </a>
-                                <form method="POST" action="{{ route('logout') }}" class="inline">
-                                    @csrf
-                                    <button type="submit" class="text-gray-300 hover:text-custom-red text-sm font-medium transition duration-200">
-                                        Logout
-                                    </button>
-                                </form>
-                            @endauth
-                        </div>
-        </div>
-    </div>
-</nav>
 
 <!-- Main Content -->
 <div class="w-full">
@@ -194,15 +110,9 @@
                             <label class="block text-xs font-medium text-gray-400 mb-2">Brand</label>
                             <select name="brand" onchange="updateVehicleCount()" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-sm focus:ring-2 focus:ring-custom-red focus:outline-none">
                                 <option value="">Any</option>
-                                <option value="toyota">Toyota</option>
-                                <option value="honda">Honda</option>
-                                <option value="ford">Ford</option>
-                                <option value="bmw">BMW</option>
-                                <option value="mercedes">Mercedes-Benz</option>
-                                <option value="audi">Audi</option>
-                                <option value="volkswagen">Volkswagen</option>
-                                <option value="hyundai">Hyundai</option>
-                                <option value="alfa romeo">Alfa Romeo</option>
+                                @foreach($brands as $brand)
+                                    <option value="{{ $brand->id }}">{{ $brand->name }}</option>
+                                @endforeach
                             </select>
                         </div>
 
@@ -313,11 +223,7 @@
                                                  alt="{{ $vehicle->title }}"
                                                  class="w-full h-full object-cover">
                                         @else
-                                            <div class="w-full h-full flex items-center justify-center">
-                                                <svg class="w-12 h-12 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                                </svg>
-                                            </div>
+                                            <img src="{{ asset('storage/default_car_icon.png') }}" alt="No image available" class="w-full h-full object-contain p-8">
                                         @endif
                                         @if($vehicle->is_featured)
                                             <div class="absolute top-2 left-2 bg-custom-red text-white text-xs font-bold px-2 py-1 rounded">
@@ -365,43 +271,7 @@
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="bg-gray-800 text-white py-8 border-t border-gray-700 w-full">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="grid md:grid-cols-4 gap-8">
-                <div>
-                    <h4 class="text-lg font-semibold mb-4">Carzaar</h4>
-                    <p class="text-gray-400">Your trusted car marketplace</p>
-                </div>
-                <div>
-                    <h4 class="text-lg font-semibold mb-4">Quick Links</h4>
-                    <ul class="space-y-2">
-                        <li><a href="/" class="text-gray-400 hover:text-white">Home</a></li>
-                        <li><a href="{{ route('vehicles.index') }}" class="text-gray-400 hover:text-white">Browse</a></li>
-                        <li><a href="/about" class="text-gray-400 hover:text-white">About</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h4 class="text-lg font-semibold mb-4">Support</h4>
-                    <ul class="space-y-2">
-                        <li><a href="/contact" class="text-gray-400 hover:text-white">Contact</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h4 class="text-lg font-semibold mb-4">Connect</h4>
-                    <div class="flex space-x-4">
-                        <a href="#" class="text-gray-400 hover:text-white text-2xl">📘</a>
-                        <a href="#" class="text-gray-400 hover:text-white text-2xl">🐦</a>
-                        <a href="#" class="text-gray-400 hover:text-white text-2xl">📸</a>
-                    </div>
-                </div>
-            </div>
-            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
-                <p>&copy; {{ date('Y') }} Carzaar. All rights reserved.</p>
-            </div>
-        </div>
-    </footer>
-</div>
+    </div>
 
 <script>
     let currentIndex = 0;
@@ -542,6 +412,4 @@
         setTimeout(updateVehicleCount, 100);
     });
 </script>
-
-</body>
-</html>
+</x-app-layout>

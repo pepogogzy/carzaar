@@ -14,6 +14,7 @@ class Vehicle extends Model
         'title',
         'status',
         'brand',
+        'brand_id',
         'model',
         'year',
         'mileage',
@@ -40,6 +41,11 @@ class Vehicle extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function brand()
+    {
+        return $this->belongsTo(Brand::class);
+    }
+
     public function images()
     {
         return $this->hasMany(VehicleImage::class);
@@ -50,9 +56,9 @@ class Vehicle extends Model
         return $this->hasOne(VehicleImage::class)->where('is_primary', true);
     }
 
-    public function inquiries()
+    public function messages()
     {
-        return $this->hasMany(Inquiry::class);
+        return $this->hasMany(Message::class);
     }
 
     public function wishlists()

@@ -28,10 +28,10 @@
                         <p class="text-3xl font-bold text-green-400 mt-2">{{ auth()->user()->vehicles()->where('status', 'active')->count() }}</p>
                         <p class="text-sm text-gray-400 mt-2">View active listings →</p>
                     </a>
-                    <a href="{{ route('seller.inquiries') }}" class="block bg-gray-700 p-4 rounded-lg border border-gray-600 hover:bg-gray-600 transition-colors duration-200 cursor-pointer">
-                        <h3 class="text-lg font-semibold text-white">Inquiries</h3>
-                        <p class="text-3xl font-bold text-custom-red mt-2">{{ auth()->user()->receivedInquiries()->count() }}</p>
-                        <p class="text-sm text-gray-400 mt-2">View inquiries →</p>
+                    <a href="{{ route('messages.index') }}" class="block bg-gray-700 p-4 rounded-lg border border-gray-600 hover:bg-gray-600 transition-colors duration-200 cursor-pointer">
+                        <h3 class="text-lg font-semibold text-white">Messages</h3>
+                        <p class="text-3xl font-bold text-custom-red mt-2">{{ auth()->user()->receivedMessages()->count() }}</p>
+                        <p class="text-sm text-gray-400 mt-2">View messages →</p>
                     </a>
                     <div class="bg-gray-700 p-4 rounded-lg border border-gray-600">
                         <h3 class="text-lg font-semibold text-white">Total Views</h3>

@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->enum('account_type', ['buyer', 'seller']);
+            $table->enum('account_type', ['admin', 'buyer', 'seller']);
             $table->enum('seller_type', ['individual', 'company'])->nullable();
             $table->string('phone')->nullable();
             $table->boolean('is_active')->default(true);

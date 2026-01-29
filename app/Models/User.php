@@ -68,14 +68,33 @@ class User extends Authenticatable
         return $this->hasMany(Wishlist::class);
     }
 
-    public function inquiries()
+    public function wishlistVehicles()
     {
-        return $this->hasMany(Inquiry::class, 'buyer_id');
+        return $this->hasManyThrough(Vehicle::class, Wishlist::class, 'user_id', 'id', 'id', 'vehicle_id');
     }
 
-    public function receivedInquiries()
+    public function messages()
     {
-        return $this->hasMany(Inquiry::class, 'seller_id');
+        return $this->hasMany(Message::class, 'buyer_id');
+    }
+
+    public function receivedMessages()
+    {
+        return $this->hasMany(Message::class, 'seller_id');
+    }
+
+    public function getUnreadMessagesCount()
+    {
+        $messages = $this->isSeller()
+            ? $this->receivedMessages()->where('status', '!=', 'closed')->get()
+            : $this->messages()->where('status', '!=', 'closed')->get();
+
+        $unreadCount = 0;
+        foreach ($messages as $message) {
+            $unreadCount += $message->getUnreadCountForUser($this->id);
+        }
+
+        return $unreadCount;
     }
 
     public function reviews()
@@ -106,5 +125,10 @@ class User extends Authenticatable
     public function isIndividualSeller()
     {
         return $this->account_type === 'seller' && $this->seller_type === 'individual';
+    }
+
+    public function isAdmin()
+    {
+        return $this->is_admin;
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreVehicleRequest;
 use App\Http\Requests\UpdateVehicleRequest;
+use App\Models\Brand;
 use App\Models\Vehicle;
 use App\Models\VehicleImage;
 use App\Models\Wishlist;
@@ -18,6 +19,9 @@ class VehicleController extends Controller
     {
         $query = Vehicle::query()->with(['user', 'primaryImage']);
 
+        // Get brands that have active vehicles for dropdown
+        $brands = Brand::whereHas('activeVehicles')->orderBy('name')->get();
+
         // Search functionality
         if ($request->filled('search')) {
             $search = $request->search;
@@ -29,12 +33,10 @@ class VehicleController extends Controller
             });
         }
 
-        // Filter by brand (case insensitive)
+        // Filter by brand
         if ($request->filled('brand')) {
             $brand = $request->brand;
-            $query->where(function ($q) use ($brand) {
-                $q->whereRaw('LOWER(brand) = ?', [strtolower($brand)]);
-            });
+            $query->where('brand_id', $brand);
         }
 
         // Filter by fuel type
@@ -78,7 +80,7 @@ class VehicleController extends Controller
 
         $vehicles = $query->where('status', 'active')->paginate(12);
 
-        return view('vehicles.index', compact('vehicles'));
+        return view('vehicles.index', compact('vehicles', 'brands'));
     }
 
     public function home()
@@ -94,7 +96,10 @@ class VehicleController extends Controller
         // Get total vehicle count for counter
         $totalVehicles = Vehicle::where('status', 'active')->count();
 
-        return view('welcome', compact('featuredVehicles', 'totalVehicles'));
+        // Get brands that have active vehicles for dropdown
+        $brands = Brand::whereHas('activeVehicles')->orderBy('name')->get();
+
+        return view('welcome', compact('featuredVehicles', 'totalVehicles', 'brands'));
     }
 
     public function show(Vehicle $vehicle)
@@ -111,7 +116,10 @@ class VehicleController extends Controller
 
     public function create()
     {
-        return view('seller.vehicles-create');
+        // Get all brands for dropdown
+        $brands = Brand::orderBy('name')->get();
+
+        return view('seller.vehicles-create', compact('brands'));
     }
 
     public function getFilteredCount(Request $request)
@@ -126,7 +134,9 @@ class VehicleController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('brand', 'like', "%{$search}%")
+                    ->orWhereHas('brand', function ($brandQuery) use ($search) {
+                        $brandQuery->where('name', 'like', "%{$search}%");
+                    })
                     ->orWhere('model', 'like', "%{$search}%")
                     ->orWhere('description', 'like', "%{$search}%");
             });
@@ -135,9 +145,7 @@ class VehicleController extends Controller
         if ($request->filled('brand')) {
             $brand = $request->brand;
             Log::info('Filtering by brand: '.$brand);
-            $query->where(function ($q) use ($brand) {
-                $q->whereRaw('LOWER(brand) = ?', [strtolower($brand)]);
-            });
+            $query->where('brand_id', $brand);
         }
 
         if ($request->filled('model')) {
@@ -182,7 +190,8 @@ class VehicleController extends Controller
         $vehicle = Vehicle::create([
             'user_id' => auth()->id(),
             'title' => $request->title,
-            'brand' => $request->brand,
+            'brand_id' => $request->brand_id,
+            'brand' => Brand::find($request->brand_id)->name,
             'model' => $request->model,
             'year' => $request->year,
             'mileage' => $request->mileage,
@@ -220,7 +229,7 @@ class VehicleController extends Controller
 
     public function edit(Vehicle $vehicle)
     {
-        // Only allow the owner to edit
+        // Only allow owner to edit
         if (auth()->id() !== $vehicle->user_id) {
             abort(403);
         }
@@ -229,7 +238,10 @@ class VehicleController extends Controller
             $query->orderBy('image_order');
         }]);
 
-        return view('seller.vehicles-edit', compact('vehicle'));
+        // Get all brands for dropdown
+        $brands = Brand::orderBy('name')->get();
+
+        return view('seller.vehicles-edit', compact('vehicle', 'brands'));
     }
 
     public function update(UpdateVehicleRequest $request, Vehicle $vehicle)
@@ -241,7 +253,8 @@ class VehicleController extends Controller
 
         $vehicle->update([
             'title' => $request->title,
-            'brand' => $request->brand,
+            'brand_id' => $request->brand_id,
+            'brand' => Brand::find($request->brand_id)->name,
             'model' => $request->model,
             'year' => $request->year,
             'mileage' => $request->mileage,
@@ -377,5 +390,18 @@ class VehicleController extends Controller
 
             return redirect()->back()->with('success', 'Vehicle added to wishlist');
         }
+    }
+
+    public function dashboardRedirect()
+    {
+        $user = auth()->user();
+
+        if ($user->is_admin) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return $user->isSeller()
+            ? redirect()->route('seller.dashboard')
+            : redirect()->route('buyer.dashboard');
     }
 }

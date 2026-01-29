@@ -19,7 +19,7 @@
 
                                 <!-- Thumbnails – clickable to open lightbox at their index -->
                                 <div class="grid grid-cols-4 gap-2">
-                                    @foreach($vehicle->images->take(4) as $image)
+                                    @foreach($vehicle->images->take(10) as $image)
                                         <div class="relative w-full aspect-[4/3] bg-gray-900 rounded overflow-hidden cursor-pointer hover:opacity-75 transition-opacity border-2 border-transparent hover:border-custom-red"
                                              onclick="openLightbox({{ $loop->iteration - 1 }})">
                                             <img src="{{ $image->image_path }}"
@@ -153,9 +153,12 @@
                                                         </button>
                                                     </form>
                                                 @endif
-                                                <button class="bg-custom-red hover:bg-custom-red-dark text-white px-6 py-2 rounded-lg transition duration-200" onclick="openContactModal()">
-                                                    Contact Seller
-                                                </button>
+                                                <form action="{{ route('messages.contact', $vehicle) }}" method="POST" class="inline">
+                                                    @csrf
+                                                    <button type="submit" class="bg-custom-red hover:bg-custom-red-dark text-white px-6 py-2 rounded-lg transition duration-200 whitespace-nowrap">
+                                                        Contact Seller
+                                                    </button>
+                                                </form>
                                             </div>
                                         @endif
                                     @endauth
@@ -177,8 +180,8 @@
     </div>
 
     <!-- Contact Seller Modal -->
-    @if(auth()->user() && auth()->user()->id !== $vehicle->user_id)
-        <div id="contactModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+    @if(auth()->user() && auth()->user()->id !== $vehicle->user_id && session('showContactModal'))
+        <div id="contactModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
             <div class="bg-gray-800 rounded-lg border border-gray-700 max-w-md w-full p-6">
                 <div class="flex justify-between items-center mb-4">
                     <h3 class="text-xl font-bold text-white">Contact Seller</h3>
@@ -189,7 +192,7 @@
                     </button>
                 </div>
 
-                <form action="{{ route('inquiries.store', $vehicle) }}" method="POST">
+                <form action="{{ route('messages.store', $vehicle) }}" method="POST">
                     @csrf
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-300 mb-2">Message to {{ $vehicle->user->name }}</label>
@@ -418,6 +421,13 @@
         document.getElementById('contactModal')?.addEventListener('click', function(e) {
             if (e.target === this) closeContactModal();
         });
+
+        // Auto-show contact modal if session variable is set
+        @if(session('showContactModal'))
+            document.addEventListener('DOMContentLoaded', function() {
+                openContactModal();
+            });
+        @endif
 
         function copyVehicleId(vehicleId) {
             const idEl = document.getElementById('vehicle-id-' + vehicleId);

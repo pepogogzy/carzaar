@@ -41,11 +41,7 @@
                                                 @if($vehicle->primaryImage)
                                                     <img src="{{ $vehicle->primaryImage->image_path }}" alt="{{ $vehicle->title }}" class="h-12 w-12 rounded object-cover mr-4">
                                                 @else
-                                                    <div class="h-12 w-12 bg-gray-700 rounded mr-4 flex items-center justify-center">
-                                                        <svg class="h-6 w-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                                        </svg>
-                                                    </div>
+                                                    <img src="{{ asset('storage/default_car_icon.png') }}" alt="No image available" class="h-12 w-12 bg-gray-700 rounded mr-4 object-contain p-1">
                                                 @endif
                                                 <div>
                                                     <div class="text-sm font-medium text-white">{{ $vehicle->title }}</div>
@@ -62,19 +58,11 @@
                                             </span>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
-                                            <div class="flex items-center">
-                                                <span class="text-sm text-white">{{ $vehicle->images->count() }}/10</span>
-                                                @if($vehicle->images->count() < 10)
-                                                    <a href="{{ route('seller.vehicles.images.index', $vehicle) }}" class="ml-2 text-blue-400 hover:text-blue-300 text-sm">
-                                                        Add Images
-                                                    </a>
-                                                @endif
-                                            </div>
+                                            <span class="text-sm text-white">{{ $vehicle->images->count() }}/10</span>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                                             <a href="{{ route('vehicles.show', $vehicle) }}" class="text-blue-400 hover:text-blue-300">View</a>
                                             <a href="{{ route('seller.vehicles.edit', $vehicle) }}" class="text-yellow-400 hover:text-yellow-300">Edit</a>
-                                            <a href="{{ route('seller.vehicles.images.index', $vehicle) }}" class="text-green-400 hover:text-green-300">Manage Images</a>
                                         </td>
                                     </tr>
                                 @endforeach

@@ -63,9 +63,11 @@
                             <a href="{{ route('vehicles.index') }}" class="text-gray-300 hover:text-white text-sm font-medium transition duration-200 p-2">
                                 Browse
                             </a>
-                            <a href="/contact" class="text-gray-300 hover:text-white text-sm font-medium transition duration-200 p-2">
-                                Contact
-                            </a>
+                            @if(!auth()->check() || !auth()->user()->isAdmin())
+                                <a href="/contact" class="text-gray-300 hover:text-white text-sm font-medium transition duration-200 p-2">
+                                    Contact
+                                </a>
+                            @endif
 
                             @guest
                                 <a href="{{ route('login') }}" class="text-gray-300 hover:text-white text-sm font-medium transition duration-200 p-2">
@@ -76,6 +78,16 @@
                                 </a>
                             @endguest
                             @auth
+                                @if(auth()->user()->isBuyer() || auth()->user()->isSeller())
+                                    <a href="{{ route('messages.index') }}" class="text-gray-300 hover:text-white text-sm font-medium transition duration-200 relative">
+                                        Messages
+                                        @if(auth()->check() && auth()->user()->getUnreadMessagesCount() > 0)
+                                            <span class="absolute -top-1 -right-2 bg-red-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                                            {{ auth()->user()->getUnreadMessagesCount() }}
+                                        </span>
+                                        @endif
+                                    </a>
+                                @endif
                                 @if(Auth::user()->isBuyer())
                                     <a href="{{ route('wishlist.index') }}" class="text-gray-300 hover:text-white text-sm font-medium transition duration-200">
                                         Saved
@@ -147,5 +159,42 @@
                 </div>
             </div>
         </footer>
-    </body>
+
+    @auth
+        <script>
+            // Update unread message count periodically
+            async function updateUnreadCount() {
+                try {
+                    const response = await fetch('{{ route("api.unread-count") }}');
+                    const data = await response.json();
+
+                    const messagesLink = document.querySelector('a[href="{{ route("messages.index") }}"]');
+                    if (messagesLink) {
+                        let badge = messagesLink.querySelector('.bg-red-600');
+
+                        if (data.count > 0) {
+                            if (!badge) {
+                                badge = document.createElement('span');
+                                badge.className = 'absolute -top-1 -right-2 bg-red-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center';
+                                messagesLink.classList.add('relative');
+                                messagesLink.appendChild(badge);
+                            }
+                            badge.textContent = data.count;
+                        } else if (badge) {
+                            badge.remove();
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error updating unread count:', error);
+                }
+            }
+
+            // Update count every 30 seconds
+            setInterval(updateUnreadCount, 30000);
+
+            // Initial update when page loads
+            document.addEventListener('DOMContentLoaded', updateUnreadCount);
+        </script>
+    @endauth
+</body>
 </html>

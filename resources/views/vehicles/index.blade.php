@@ -12,15 +12,11 @@
                     <input type="text" name="search" placeholder="Search..." value="{{ request('search') }}" 
                            class="px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-custom-red">
                     
-                    <select name="brand" class="px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-custom-red">
+<select name="brand" class="px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-custom-red">
                         <option value="">All Brands</option>
-                        <option value="toyota" {{ request('brand') == 'toyota' ? 'selected' : '' }}>Toyota</option>
-                        <option value="honda" {{ request('brand') == 'honda' ? 'selected' : '' }}>Honda</option>
-                        <option value="ford" {{ request('brand') == 'ford' ? 'selected' : '' }}>Ford</option>
-                        <option value="bmw" {{ request('brand') == 'bmw' ? 'selected' : '' }}>BMW</option>
-                        <option value="mercedes" {{ request('brand') == 'mercedes' ? 'selected' : '' }}>Mercedes-Benz</option>
-                        <option value="audi" {{ request('brand') == 'audi' ? 'selected' : '' }}>Audi</option>
-                        <option value="volkswagen" {{ request('brand') == 'volkswagen' ? 'selected' : '' }}>Volkswagen</option>
+                        @foreach($brands as $brand)
+                            <option value="{{ $brand->id }}" {{ request('brand') == $brand->id ? 'selected' : '' }}>{{ $brand->name }}</option>
+                        @endforeach
                     </select>
                     
                     <select name="fuel_type" class="px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-custom-red">
@@ -52,9 +48,7 @@
                         @if($vehicle->primaryImage)
                             <img src="{{ $vehicle->primaryImage->image_path }}" alt="{{ $vehicle->title }}" class="w-full h-full object-cover rounded-t-lg">
                         @else
-                            <svg class="w-16 h-16 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                            </svg>
+                            <img src="{{ asset('storage/default_car_icon.png') }}" alt="No image available" class="w-full h-full object-contain p-8">
                         @endif
                     </div>
                     <div class="p-4">

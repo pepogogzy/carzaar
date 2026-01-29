@@ -16,7 +16,7 @@
                         {{ __('Home') }}
                     </x-nav-link>
                     @auth
-                        <x-nav-link :href="route('inquiries.index')" :active="request()->routeIs('inquiries.*')">
+                        <x-nav-link :href="route('messages.index')" :active="request()->routeIs('messages.*')">
                             {{ __('Messages') }}
                         </x-nav-link>
                         <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
@@ -98,7 +98,7 @@
                 {{ __('Home') }}
             </x-responsive-nav-link>
             @auth
-                <x-responsive-nav-link :href="route('inquiries.index')" :active="request()->routeIs('inquiries.*')">
+                <x-responsive-nav-link :href="route('messages.index')" :active="request()->routeIs('messages.*')">
                     {{ __('Messages') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">

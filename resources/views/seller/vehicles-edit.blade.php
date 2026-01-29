@@ -27,20 +27,13 @@
 
                         <div>
                             <label class="block text-sm font-medium text-gray-300">Brand</label>
-                            <select name="brand" class="mt-1 block w-full bg-gray-700 text-white border-gray-600 rounded-lg focus:border-custom-red focus:ring-custom-red" required>
+                            <select name="brand_id" class="mt-1 block w-full bg-gray-700 text-white border-gray-600 rounded-lg focus:border-custom-red focus:ring-custom-red" required>
                                 <option value="">Select Brand</option>
-                                <option value="toyota" {{ $vehicle->brand === 'toyota' ? 'selected' : '' }}>Toyota</option>
-                                <option value="honda" {{ $vehicle->brand === 'honda' ? 'selected' : '' }}>Honda</option>
-                                <option value="ford" {{ $vehicle->brand === 'ford' ? 'selected' : '' }}>Ford</option>
-                                <option value="bmw" {{ $vehicle->brand === 'bmw' ? 'selected' : '' }}>BMW</option>
-                                <option value="mercedes" {{ $vehicle->brand === 'mercedes' ? 'selected' : '' }}>Mercedes</option>
-                                <option value="audi" {{ $vehicle->brand === 'audi' ? 'selected' : '' }}>Audi</option>
-                                <option value="volkswagen" {{ $vehicle->brand === 'volkswagen' ? 'selected' : '' }}>Volkswagen</option>
-                                <option value="nissan" {{ $vehicle->brand === 'nissan' ? 'selected' : '' }}>Nissan</option>
-                                <option value="hyundai" {{ $vehicle->brand === 'hyundai' ? 'selected' : '' }}>Hyundai</option>
-                                <option value="kia" {{ $vehicle->brand === 'kia' ? 'selected' : '' }}>Kia</option>
+                                @foreach($brands as $brand)
+                                    <option value="{{ $brand->id }}" {{ $vehicle->brand_id === $brand->id ? 'selected' : '' }}>{{ $brand->name }}</option>
+                                @endforeach
                             </select>
-                            @error('brand')
+                            @error('brand_id')
                                 <p class="mt-1 text-sm text-red-400">{{ $message }}</p>
                             @enderror
                         </div>
@@ -198,8 +191,8 @@
                                 <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
                                     <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                                 </svg>
-                                <div class="flex text-sm text-gray-600">
-                                    <label class="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-500">
+                                <div class="flex text-sm text-gray-600 justify-center items-center">
+                                    <label class="relative cursor-pointer bg-blue-500 text-white rounded-md font-medium hover:bg-blue-600 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-500 px-1.5 py-1">
                                         <span>Upload files</span>
                                         <input type="file" name="images[]" class="sr-only" multiple accept="image/*" onchange="previewNewImages(event)">
                                     </label>
@@ -325,13 +318,55 @@
             });
         });
 
+        let activeToasts = [];
+        
         function showSuccessMessage(message) {
-            const successDiv = document.createElement('div');
-            successDiv.className = 'bg-green-500 text-white px-4 py-2 rounded mb-4';
-            successDiv.textContent = message;
-            const form = document.querySelector('form');
-            form.insertBefore(successDiv, form.firstChild);
-            setTimeout(() => successDiv.remove(), 3000);
+            const toast = document.createElement('div');
+            toast.className = 'fixed bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg transform transition-all duration-300 translate-y-full opacity-0 z-50';
+            toast.textContent = message;
+            
+            // Calculate bottom position based on existing toasts
+            const toastIndex = activeToasts.length;
+            const bottomOffset = 16 + (toastIndex * 80); // 16px base + 80px per toast
+            toast.style.bottom = `${bottomOffset}px`;
+            toast.style.right = '16px';
+            
+            document.body.appendChild(toast);
+            activeToasts.push(toast);
+            
+            // Animate in
+            setTimeout(() => {
+                toast.classList.remove('translate-y-full', 'opacity-0');
+                toast.classList.add('translate-y-0', 'opacity-100');
+            }, 100);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.classList.add('translate-y-full', 'opacity-0');
+                
+                // Remove from active toasts array
+                const index = activeToasts.indexOf(toast);
+                if (index > -1) {
+                    activeToasts.splice(index, 1);
+                }
+                
+                // Reposition remaining toasts
+                repositionToasts();
+                
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        function repositionToasts() {
+            activeToasts.forEach((toast, index) => {
+                const bottomOffset = 16 + (index * 80); // 16px base + 80px per toast
+                toast.style.transition = 'bottom 0.3s ease-in-out';
+                toast.style.bottom = `${bottomOffset}px`;
+            });
         }
 
         function setPrimaryImage(imageId) {

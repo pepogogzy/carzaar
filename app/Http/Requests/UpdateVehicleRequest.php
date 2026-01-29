@@ -16,9 +16,9 @@ class UpdateVehicleRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'brand' => ['required', 'string', 'max:100'],
+            'brand_id' => ['required', 'integer', 'exists:brands,id'],
             'model' => ['required', 'string', 'max:100'],
-            'year' => ['required', 'integer', 'min:1900', 'max:' . date('Y')],
+            'year' => ['required', 'integer', 'min:1900', 'max:'.date('Y')],
             'mileage' => ['required', 'integer', 'min:0'],
             'fuel_type' => ['required', 'string', Rule::in(['petrol', 'diesel', 'electric', 'hybrid', 'lpg'])],
             'transmission' => ['required', 'string', Rule::in(['manual', 'automatic', 'semi-automatic'])],
