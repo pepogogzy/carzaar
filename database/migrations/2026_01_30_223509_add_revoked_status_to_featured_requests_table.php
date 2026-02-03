@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('vehicles', function (Blueprint $table) {
-            $table->foreignId('brand_id')->nullable()->after('id')->constrained()->onDelete('cascade');
+        Schema::table('featured_requests', function (Blueprint $table) {
+            $table->enum('status', ['pending', 'approved', 'denied', 'revoked'])->default('pending')->change();
         });
     }
 
@@ -21,9 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('vehicles', function (Blueprint $table) {
-            $table->dropForeign(['brand_id']);
-            $table->dropColumn('brand_id');
+        Schema::table('featured_requests', function (Blueprint $table) {
+            $table->enum('status', ['pending', 'approved', 'denied'])->default('pending')->change();
         });
     }
 };

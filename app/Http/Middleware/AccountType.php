@@ -4,9 +4,9 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
-use Illuminate\Support\Facades\Auth;
 
 class AccountType
 {
@@ -19,8 +19,12 @@ class AccountType
     {
         $user = Auth::user();
 
-        if (!$user || !in_array($user->account_type, $types)) {
-            Log::info($user->name . '(' . $user->account_type . ')' . ' is not of allowed types: ' . implode(', ', $types));
+        if (! $user || ! in_array($user->account_type, $types)) {
+            if ($user) {
+                Log::info($user->name.'('.$user->account_type.')'.' is not of allowed types: '.implode(', ', $types));
+            } else {
+                Log::info('No authenticated user found for account type check: '.implode(', ', $types));
+            }
             abort(403, 'Unauthorized access.');
         }
 

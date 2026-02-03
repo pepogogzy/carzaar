@@ -3,12 +3,21 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
 class StoreVehicleRequest extends FormRequest
 {
     public function authorize(): bool
     {
+        Log::info('StoreVehicleRequest authorize', [
+            'authenticated' => Auth::check(),
+            'user_id' => Auth::id(),
+            'user_type' => Auth::user()?->account_type,
+            'is_seller_method' => Auth::user()?->isSeller(),
+        ]);
+
         return true;
     }
 
@@ -28,8 +37,9 @@ class StoreVehicleRequest extends FormRequest
             'price' => ['required', 'numeric', 'min:0'],
             'location' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:5000'],
-            'images' => ['required', 'array', 'min:1', 'max:10'],
-            'images.*' => ['image', 'mimes:jpeg,jpg,png,gif', 'max:10240'],
+            'images' => ['nullable', 'array', 'max:10'],
+            'images.*' => ['nullable', 'image', 'mimes:jpeg,jpg,png,gif', 'max:10240'],
+            'request_featured' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -43,5 +53,15 @@ class StoreVehicleRequest extends FormRequest
             'images.*.mimes' => 'Images must be jpeg, jpg, png, or gif format',
             'images.*.max' => 'Each image must be smaller than 10MB',
         ];
+    }
+
+    protected function failedValidation(\Illuminate\Contracts\Validation\Validator $validator)
+    {
+        Log::error('Vehicle validation failed', [
+            'errors' => $validator->errors()->all(),
+            'request_data' => $this->all(),
+        ]);
+
+        parent::failedValidation($validator);
     }
 }

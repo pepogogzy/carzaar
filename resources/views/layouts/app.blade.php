@@ -11,6 +11,12 @@
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
+        <!-- Favicons -->
+        <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
+        <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('icon_180.png') }}">
+        <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('icon_192.png') }}">
+        <link rel="icon" type="image/png" sizes="512x512" href="{{ asset('icon_512.png') }}">
+
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -82,7 +88,7 @@
                                     <a href="{{ route('messages.index') }}" class="text-gray-300 hover:text-white text-sm font-medium transition duration-200 relative">
                                         Messages
                                         @if(auth()->check() && auth()->user()->getUnreadMessagesCount() > 0)
-                                            <span class="absolute -top-1 -right-2 bg-red-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                                            <span class="absolute -top-2 -right-3 bg-red-600 text-white text-[10px] rounded-full h-4 w-4 flex items-center justify-center leading-none">
                                             {{ auth()->user()->getUnreadMessagesCount() }}
                                         </span>
                                         @endif
@@ -160,10 +166,10 @@
             </div>
         </footer>
 
-    @auth
-        <script>
-            // Update unread message count periodically
-            async function updateUnreadCount() {
+        @auth
+            <script>
+                // Update unread message count periodically
+                window.updateUnreadCount = async function() {
                 try {
                     const response = await fetch('{{ route("api.unread-count") }}');
                     const data = await response.json();
@@ -189,11 +195,11 @@
                 }
             }
 
-            // Update count every 30 seconds
-            setInterval(updateUnreadCount, 30000);
+            // Update count every 10 seconds (more frequent than before)
+            setInterval(window.updateUnreadCount, 10000);
 
             // Initial update when page loads
-            document.addEventListener('DOMContentLoaded', updateUnreadCount);
+            document.addEventListener('DOMContentLoaded', window.updateUnreadCount);
         </script>
     @endauth
 </body>

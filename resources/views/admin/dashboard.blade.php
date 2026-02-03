@@ -11,25 +11,25 @@
                         <p class="text-3xl font-bold text-blue-400 mt-2">{{ \App\Models\User::count() }}</p>
                         <p class="text-sm text-gray-400 mt-2">Manage users →</p>
                     </a>
-                    <a href="{{ route('admin.vehicles') }}" class="block bg-gray-700 p-4 rounded-lg border border-gray-600 hover:bg-gray-600 transition-colors duration-200 cursor-pointer">
-                        <h3 class="text-lg font-semibold text-white">Total Listings</h3>
-                        <p class="text-3xl font-bold text-blue-400 mt-2">{{ \App\Models\Vehicle::count() }}</p>
-                        <p class="text-sm text-gray-400 mt-2">Manage listings →</p>
-                    </a>
                     <div class="bg-gray-700 p-4 rounded-lg border border-gray-600">
                         <h3 class="text-lg font-semibold text-white">Active Sellers</h3>
                         <p class="text-3xl font-bold text-green-400 mt-2">{{ \App\Models\User::where('account_type', 'seller')->count() }}</p>
                         <p class="text-sm text-gray-400 mt-2">Seller accounts</p>
                     </div>
-                    <div class="bg-gray-700 p-4 rounded-lg border border-gray-600">
-                        <h3 class="text-lg font-semibold text-white">Total Inquiries</h3>
-                        <p class="text-3xl font-bold text-blue-400 mt-2">{{ \App\Models\Contact::count() }}</p>
-                        <p class="text-sm text-gray-400 mt-2">Contact inquiries</p>
-                    </div>
+                    <a href="{{ route('admin.vehicles') }}" class="block bg-gray-700 p-4 rounded-lg border border-gray-600 hover:bg-gray-600 transition-colors duration-200 cursor-pointer">
+                        <h3 class="text-lg font-semibold text-white">Total Listings</h3>
+                        <p class="text-3xl font-bold text-blue-400 mt-2">{{ \App\Models\Vehicle::count() }}</p>
+                        <p class="text-sm text-gray-400 mt-2">Manage listings →</p>
+                    </a>
                     <a href="{{ route('admin.contacts') }}" class="block bg-gray-700 p-4 rounded-lg border border-gray-600 hover:bg-gray-600 transition-colors duration-200 cursor-pointer">
                         <h3 class="text-lg font-semibold text-white">Contact Forms</h3>
                         <p class="text-3xl font-bold text-purple-400 mt-2">{{ $contacts->count() }}</p>
                         <p class="text-sm text-gray-400 mt-2">View contacts →</p>
+                    </a>
+                    <a href="{{ route('admin.featured-requests.index') }}" class="block bg-gray-700 p-4 rounded-lg border border-gray-600 hover:bg-gray-600 transition-colors duration-200 cursor-pointer">
+                        <h3 class="text-lg font-semibold text-white">Featured Requests</h3>
+                        <p class="text-3xl font-bold text-yellow-400 mt-2">{{ \App\Models\FeaturedRequest::count() }}</p>
+                        <p class="text-sm text-gray-400 mt-2">{{ \App\Models\FeaturedRequest::pending()->count() }} pending →</p>
                     </a>
                 </div>
 
@@ -68,6 +68,32 @@
                             </div>
                         </div>
                     </div>
+
+                    @if($pendingFeaturedRequests->count() > 0)
+                        <div class="mt-6">
+                            <div>
+                                <h4 class="font-medium text-white">Pending Featured Requests</h4>
+                                <div class="space-y-2 mt-3">
+                                    @foreach($pendingFeaturedRequests as $request)
+                                        <div class="bg-gray-600 p-3 rounded border border-gray-500">
+                                            <div class="flex justify-between items-start">
+                                                <div>
+                                                    <p class="text-sm font-medium text-white">{{ $request->vehicle->make }} {{ $request->vehicle->model }} ({{ $request->vehicle->year }})</p>
+                                                    <p class="text-xs text-gray-400">{{ $request->requested_at->format('M j, Y g:i A') }}</p>
+                                                    <p class="text-xs text-gray-300 mt-1">Requested by: {{ $request->user->name }}</p>
+                                                </div>
+                                                <div class="text-right">
+                                                    <a href="{{ route('admin.featured-requests.index') }}" class="text-xs bg-yellow-600 hover:bg-yellow-700 text-white px-2 py-1 rounded transition-colors">
+                                                        Review
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

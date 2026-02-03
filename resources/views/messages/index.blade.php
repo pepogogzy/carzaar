@@ -20,26 +20,39 @@
                                         <div class="flex-1">
                                             <div class="flex items-center space-x-2 mb-2">
                                                 <h3 class="text-lg font-semibold text-white">
-                                                    {{ auth()->user()->isSeller() ? $message->buyer->name : $message->seller->name }}
+                                                    {{ auth()->user()->id === $message->buyer_id ? $message->seller->name : $message->buyer->name }}
                                                 </h3>
-                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
-                                                    {{ $message->status === 'new' ? 'bg-yellow-900 text-yellow-200' : '' }}
-                                                    {{ $message->status === 'replied' ? 'bg-blue-900 text-blue-200' : '' }}
-                                                    {{ $message->status === 'closed' ? 'bg-gray-900 text-gray-400' : '' }}">
-                                                    {{ ucfirst($message->status) }}
+                                                @php
+                                                    $displayStatus = 'replied';
+                                                    $statusClass = 'bg-blue-900 text-blue-200';
+                                                    
+                                                    // Check if current user sent the initial message
+                                                    $currentUserIsSender = auth()->user()->id === $message->buyer_id;
+                                                    
+                                                    if ($currentUserIsSender && $message->status === 'new') {
+                                                        $displayStatus = 'sent';
+                                                        $statusClass = 'bg-green-900 text-green-200';
+                                                    } elseif ($message->hasUnreadRepliesForUser(auth()->user()->id)) {
+                                                        $displayStatus = 'unread';
+                                                        $statusClass = 'bg-red-900 text-red-200';
+                                                    } elseif ($message->status === 'new') {
+                                                        $displayStatus = 'new';
+                                                        $statusClass = 'bg-yellow-900 text-yellow-200';
+                                                    } elseif ($message->status === 'closed') {
+                                                        $displayStatus = 'closed';
+                                                        $statusClass = 'bg-gray-900 text-gray-400';
+                                                    }
+                                                @endphp
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $statusClass }}">
+                                                    {{ ucfirst($displayStatus) }}
                                                 </span>
-                                                @if($message->status === 'new' && auth()->user()->isSeller())
-                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-900 text-red-200">
-                                                        New
-                                                    </span>
-                                                @endif
                                             </div>
-                                            <h4 class="text-md text-gray-300 mb-1">{{ $message->vehicle->title }}</h4>
-                                            <p class="text-sm text-gray-400 line-clamp-2">{{ Str::limit($message->message, 100) }}</p>
-                                        </div>
-                                        <div class="text-right ml-4">
-                                            <div class="text-sm text-gray-400">{{ $message->created_at->format('M j, Y') }}</div>
-                                            <div class="text-sm text-gray-500">{{ $message->created_at->format('g:i A') }}</div>
+                                             <h4 class="text-md text-gray-300 mb-1">{{ $message->vehicle->title }}</h4>
+                                             <p class="text-sm text-gray-400 line-clamp-2">{{ Str::limit($message->getLatestMessageContent(), 100) }}</p>
+                                         </div>
+                                         <div class="text-right ml-4">
+                                             <div class="text-sm text-gray-400">{{ $message->getLatestMessageTimestamp()->format('M j, Y') }}</div>
+                                             <div class="text-sm text-gray-500">{{ $message->getLatestMessageTimestamp()->format('g:i A') }}</div>
                                             <svg class="w-5 h-5 text-gray-400 mt-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                                             </svg>

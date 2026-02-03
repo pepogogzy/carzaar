@@ -42,9 +42,41 @@ class Message extends Model
         return $this->hasMany(MessageReply::class);
     }
 
+    public function latestReply()
+    {
+        return $this->hasOne(MessageReply::class)->latest();
+    }
+
     public function unreadReplies()
     {
         return $this->hasMany(MessageReply::class)->where('is_read', false);
+    }
+
+    public function getLatestMessageContent()
+    {
+        if ($this->latestReply) {
+            return $this->latestReply->reply;
+        }
+
+        return $this->message;
+    }
+
+    public function getLatestMessageTimestamp()
+    {
+        if ($this->latestReply) {
+            return $this->latestReply->created_at;
+        }
+
+        return $this->created_at;
+    }
+
+    public function getLatestMessageUser()
+    {
+        if ($this->latestReply) {
+            return $this->latestReply->user;
+        }
+
+        return $this->buyer;
     }
 
     public function getUnreadCountForUser($userId)
@@ -61,5 +93,13 @@ class Message extends Model
             ->where('user_id', '!=', $userId)
             ->where('is_read', false)
             ->update(['is_read' => true]);
+    }
+
+    public function hasUnreadRepliesForUser($userId)
+    {
+        return $this->replies()
+            ->where('user_id', '!=', $userId)
+            ->where('is_read', false)
+            ->exists();
     }
 }

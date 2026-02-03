@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('vehicle_id')->constrained()->onDelete('cascade');
             $table->string('image_path');
             $table->boolean('is_primary')->default(false);
-            $table->integer('order')->default(0);
+            $table->integer('image_order')->default(0);
             $table->timestamps();
         });
     }

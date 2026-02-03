@@ -115,7 +115,9 @@
                             <h3 class="text-xl font-semibold text-white mb-4">Seller Information</h3>
                             <div class="flex items-center justify-between">
                                 <div>
-                                    <div class="font-semibold text-white">{{ $vehicle->user->name }}</div>
+                                    <a href="{{ route('sellers.show', $vehicle->user) }}" class="font-semibold text-white hover:text-custom-red transition-colors">
+                                        {{ $vehicle->user->name }}
+                                    </a>
                                     <div class="text-sm text-gray-400">Seller ID: #{{ str_pad($vehicle->user->id, 6, '0', STR_PAD_LEFT) }}</div>
                                     @if($vehicle->user->isCompanySeller() && $vehicle->user->companyProfile)
                                         <div class="text-sm text-gray-400">{{ $vehicle->user->companyProfile->company_name }}</div>
@@ -124,18 +126,78 @@
                                         <div class="text-sm text-gray-400">{{ $vehicle->user->phone }}</div>
                                     @endif
                                     <div class="text-sm text-gray-500">Member since {{ $vehicle->user->created_at->format('M Y') }}</div>
+                                    @if($vehicle->user->companyProfile && $vehicle->user->companyProfile->total_reviews > 0)
+                                        <div class="mt-1">
+                                            {!! $vehicle->user->companyProfile->rounded_star_display !!}
+                                        </div>
+                                    @endif
                                 </div>
                                 <div class="text-right">
                                     <div class="text-sm text-gray-400">{{ $vehicle->views }} views</div>
                                     @auth
-                                        @if(auth()->user()->id !== $vehicle->user_id)
+                                        {{-- Admin user gets priority - show admin controls first --}}
+                                        @if(auth()->user()->is_admin)
+                                            {{-- Admin can directly feature/unfeature vehicles --}}
+                                            <div class="flex gap-2 mt-2">
+                                                @if($vehicle->is_featured)
+                                                    <form action="{{ route('admin.vehicles.featured.toggle', $vehicle) }}" method="POST" class="inline">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg transition duration-200 text-sm flex items-center gap-2 whitespace-nowrap">
+                                                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                                <path fill-rule="evenodd" d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" clip-rule="evenodd"/>
+                                                                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                                            </svg>
+                                                            Remove Featured
+                                                        </button>
+                                                    </form>
+                                                @else
+                                                    <form action="{{ route('admin.vehicles.featured.toggle', $vehicle) }}" method="POST" class="inline">
+                                                        @csrf
+                                                        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg transition duration-200 text-sm flex items-center gap-2 whitespace-nowrap">
+                                                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                                                            </svg>
+                                                            Feature Vehicle
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                                <form action="{{ route('messages.contact', $vehicle) }}" method="POST" class="inline">
+                                                    @csrf
+                                                    <button type="submit" class="bg-custom-red hover:bg-custom-red-dark text-white px-6 py-2 rounded-lg transition duration-200 text-sm whitespace-nowrap">
+                                                        Contact Seller
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        @elseif(auth()->user()->isSeller() && $vehicle->user_id == auth()->id())
+                                            {{-- Seller viewing their own vehicle --}}
+                                            <div class="mt-2">
+                                                @if($hasFeatureRequest)
+                                                    @if($hasFeatureRequest->status === 'pending')
+                                                        <span class="px-4 py-2 bg-yellow-600 text-white rounded-lg text-sm">
+                                                            Featured Request Pending
+                                                        </span>
+                                                    @elseif($hasFeatureRequest->status === 'approved')
+                                                        <span class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm">
+                                                            Featured Vehicle ✓
+                                                        </span>
+                                                    @endif
+                                                @else
+                                                    <form action="{{ route('seller.vehicles.featured-request.store', $vehicle) }}" method="POST" class="inline">
+                                                        @csrf
+                                                        <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg transition duration-200 text-sm flex items-center gap-2">
+                                                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                                                            </svg>
+                                                            Request Featured
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                            </div>
+                                        @elseif(auth()->user()->id !== $vehicle->user_id)
+                                            {{-- Regular buyers/sellers viewing others' vehicles --}}
                                             <div class="flex gap-2 mt-2">
                                                 @if(auth()->user()->isBuyer())
-                                                    @php
-                                                        $isSaved = \App\Models\Wishlist::where('user_id', auth()->user()->id)
-                                                                    ->where('vehicle_id', $vehicle->id)
-                                                                    ->exists();
-                                                    @endphp
                                                     <form action="{{ route('wishlist.toggle', $vehicle) }}" method="POST" class="inline">
                                                         @csrf
                                                         <button type="submit" class="px-4 py-2 rounded-lg transition duration-200 flex items-center gap-2 {{ $isSaved ? 'bg-green-600 hover:bg-green-700' : 'bg-gray-600 hover:bg-gray-700' }} text-white">
@@ -167,6 +229,8 @@
                         </div>
                     </div>
                 </div>
+
+
             </div>
         @else
             <div class="text-center py-12">
@@ -327,7 +391,7 @@
         }
 
         #close-btn:hover {
-            background: rgba(220, 38, 38, 0.9);  /* red-ish on hover, or keep your custom-red if you have it */
+            background: rgba(220, 38, 38, 0.9);
             transform: scale(1.1);
         }
     </style>
@@ -407,7 +471,7 @@
             applyScale();
         });
 
-        // Contact modal functions (unchanged)
+        // Contact modal functions
         function openContactModal() {
             document.getElementById('contactModal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
@@ -424,9 +488,9 @@
 
         // Auto-show contact modal if session variable is set
         @if(session('showContactModal'))
-            document.addEventListener('DOMContentLoaded', function() {
-                openContactModal();
-            });
+        document.addEventListener('DOMContentLoaded', function() {
+            openContactModal();
+        });
         @endif
 
         function copyVehicleId(vehicleId) {
@@ -452,6 +516,38 @@
                 }, 1500);
             });
         }
-    </script>
 
+        // Show notification popup for featured request
+        @if(session('success') && str_contains(session('success'), 'Featured request'))
+        setTimeout(() => {
+            showNotification('Request sent to admin!');
+        }, 500);
+        @endif
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed bottom-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 flex items-center gap-2';
+            notification.innerHTML = `
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                </svg>
+                <span>${message}</span>
+            `;
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateY(10px)';
+                notification.style.transition = 'all 0.3s ease';
+
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+
+
+    </script>
 </x-app-layout>

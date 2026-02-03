@@ -13,11 +13,9 @@ class MessageSent implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public $message;
+    public $messageId;
 
     public $reply;
-
-    public $messageId;
 
     /**
      * Create a new event instance.

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreVehicleRequest;
 use App\Http\Requests\UpdateVehicleRequest;
 use App\Models\Brand;
+use App\Models\FeaturedRequest;
 use App\Models\Vehicle;
 use App\Models\VehicleImage;
 use App\Models\Wishlist;
@@ -111,7 +112,21 @@ class VehicleController extends Controller
             $query->orderBy('image_order');
         }]);
 
-        return view('vehicles.show', compact('vehicle'));
+        $hasFeatureRequest = FeaturedRequest::where('vehicle_id', $vehicle->id)
+            ->whereIn('status', ['pending', 'approved'])
+            ->first();
+
+        // Check if vehicle is in user's wishlist (for buyers only)
+        $isSaved = false;
+        if (auth()->check() && auth()->user()->isBuyer()) {
+            $isSaved = \App\Models\Wishlist::where('user_id', auth()->user()->id)
+                ->where('vehicle_id', $vehicle->id)
+                ->exists();
+        }
+
+        Log::info('vehicle '.$vehicle->id.' [ '.auth()->user()->id.' == '.$vehicle->user_id.' ] hasFeatureRequest: '.$hasFeatureRequest);
+
+        return view('vehicles.show', compact('vehicle', 'hasFeatureRequest', 'isSaved'));
     }
 
     public function create()
@@ -187,44 +202,101 @@ class VehicleController extends Controller
 
     public function store(StoreVehicleRequest $request)
     {
-        $vehicle = Vehicle::create([
+        Log::info('Vehicle store method called', [
             'user_id' => auth()->id(),
-            'title' => $request->title,
-            'brand_id' => $request->brand_id,
-            'brand' => Brand::find($request->brand_id)->name,
-            'model' => $request->model,
-            'year' => $request->year,
-            'mileage' => $request->mileage,
-            'fuel_type' => $request->fuel_type,
-            'transmission' => $request->transmission,
-            'color' => $request->color,
-            'doors' => $request->doors,
-            'seats' => $request->seats,
-            'price' => $request->price,
-            'location' => $request->location,
-            'description' => $request->description,
-            'status' => 'active',
-            'is_featured' => false,
-            'views' => 0,
+            'request_data' => $request->all(),
+            'has_images' => $request->hasFile('images'),
+            'image_count' => $request->hasFile('images') ? count($request->file('images')) : 0,
         ]);
 
-        // Handle image uploads
-        if ($request->hasFile('images')) {
-            foreach ($request->file('images') as $index => $image) {
-                $filename = Str::uuid().'.'.$image->getClientOriginalExtension();
-                $path = $image->storeAs('vehicles', $filename, 'public');
+        try {
+            $vehicle = Vehicle::create([
+                'user_id' => auth()->id(),
+                'title' => $request->title,
+                'brand_id' => $request->brand_id,
+                'brand' => Brand::find($request->brand_id)->name,
+                'model' => $request->model,
+                'year' => $request->year,
+                'mileage' => $request->mileage,
+                'fuel_type' => $request->fuel_type,
+                'transmission' => $request->transmission,
+                'color' => $request->color,
+                'doors' => $request->doors,
+                'seats' => $request->seats,
+                'price' => $request->price,
+                'location' => $request->location,
+                'description' => $request->description,
+                'status' => 'active',
+                'is_featured' => false,
+                'views' => 0,
+            ]);
 
-                VehicleImage::create([
+            // Handle image uploads
+            if ($request->hasFile('images') && count($request->file('images')) > 0) {
+                foreach ($request->file('images') as $index => $image) {
+                    $filename = Str::uuid().'.'.$image->getClientOriginalExtension();
+                    $path = $image->storeAs('vehicles', $filename, 'public');
+
+                    VehicleImage::create([
+                        'vehicle_id' => $vehicle->id,
+                        'image_path' => Storage::url($path),
+                        'is_primary' => $index === 0, // First image is primary
+                        'image_order' => $index,
+                    ]);
+                }
+            }
+
+            // Create featured request if checkbox was checked
+            if ($request->boolean('request_featured')) {
+                FeaturedRequest::create([
                     'vehicle_id' => $vehicle->id,
-                    'image_path' => Storage::url($path),
-                    'is_primary' => $index === 0, // First image is primary
-                    'image_order' => $index,
+                    'user_id' => auth()->id(),
+                    'status' => 'pending',
                 ]);
             }
-        }
 
-        return redirect()->route('vehicles.show', $vehicle)
-            ->with('success', 'Vehicle listed successfully!');
+            Log::info('Vehicle created successfully', ['vehicle_id' => $vehicle->id]);
+
+            // Handle image uploads
+            if ($request->hasFile('images')) {
+                foreach ($request->file('images') as $index => $image) {
+                    $filename = Str::uuid().'.'.$image->getClientOriginalExtension();
+                    $path = $image->storeAs('vehicles', $filename, 'public');
+
+                    VehicleImage::create([
+                        'vehicle_id' => $vehicle->id,
+                        'image_path' => Storage::url($path),
+                        'is_primary' => $index === 0, // First image is primary
+                        'image_order' => $index,
+                    ]);
+                }
+                Log::info('Images uploaded successfully', ['count' => count($request->file('images'))]);
+            }
+
+            // Create featured request if checkbox was checked
+            if ($request->boolean('request_featured')) {
+                FeaturedRequest::create([
+                    'vehicle_id' => $vehicle->id,
+                    'user_id' => auth()->id(),
+                    'status' => 'pending',
+                ]);
+                Log::info('Featured request created');
+            }
+
+            return redirect()->route('vehicles.show', $vehicle)
+                ->with('success', 'Vehicle listed successfully!');
+
+        } catch (\Exception $e) {
+            Log::error('Vehicle creation failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+                'request_data' => $request->all(),
+            ]);
+
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['error' => 'Failed to create vehicle: '.$e->getMessage()]);
+        }
     }
 
     public function edit(Vehicle $vehicle)
@@ -287,6 +359,24 @@ class VehicleController extends Controller
 
             if (! $vehicle->images()->where('is_primary', true)->exists()) {
                 $vehicle->images()->orderBy('image_order')->first()->update(['is_primary' => true]);
+            }
+        }
+
+        // Handle featured request if checked
+        if ($request->has('request_featured') && $request->request_featured) {
+            $featuredRequest = FeaturedRequest::where('vehicle_id', $vehicle->id)
+                ->whereIn('status', ['pending', 'approved'])
+                ->first();
+
+            if (! $featuredRequest) {
+                FeaturedRequest::create([
+                    'vehicle_id' => $vehicle->id,
+                    'user_id' => auth()->id(),
+                    'status' => 'pending',
+                ]);
+
+                return redirect()->route('seller.vehicles')
+                    ->with('success', 'Vehicle updated successfully! Featured request sent to admin.');
             }
         }
 
@@ -390,6 +480,27 @@ class VehicleController extends Controller
 
             return redirect()->back()->with('success', 'Vehicle added to wishlist');
         }
+    }
+
+    public function toggleFeatured(Request $request, Vehicle $vehicle)
+    {
+        // Only admins can toggle featured status
+        if (! auth()->user()->is_admin) {
+            abort(403);
+        }
+
+        $wasFeatured = $vehicle->is_featured;
+
+        // Toggle the featured status
+        $vehicle->update([
+            'is_featured' => ! $wasFeatured,
+        ]);
+
+        $message = $vehicle->is_featured
+            ? 'Vehicle has been marked as featured!'
+            : 'Vehicle has been removed from featured!';
+
+        return redirect()->back()->with('success', $message);
     }
 
     public function dashboardRedirect()

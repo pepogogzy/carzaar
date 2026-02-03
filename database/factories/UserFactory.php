@@ -29,6 +29,8 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'account_type' => 'buyer',
+            'is_admin' => false,
         ];
     }
 
@@ -39,6 +41,16 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    /**
+     * Indicate that the user is a seller.
+     */
+    public function seller(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'account_type' => 'seller',
         ]);
     }
 }

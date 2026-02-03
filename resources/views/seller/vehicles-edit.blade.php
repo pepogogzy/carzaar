@@ -30,7 +30,15 @@
                             <select name="brand_id" class="mt-1 block w-full bg-gray-700 text-white border-gray-600 rounded-lg focus:border-custom-red focus:ring-custom-red" required>
                                 <option value="">Select Brand</option>
                                 @foreach($brands as $brand)
-                                    <option value="{{ $brand->id }}" {{ $vehicle->brand_id === $brand->id ? 'selected' : '' }}>{{ $brand->name }}</option>
+                                    @php
+                                        $isSelected = false;
+                                        if ($vehicle->brand_id === $brand->id) {
+                                            $isSelected = true;
+                                        } elseif (is_null($vehicle->brand_id) && !empty($vehicle->brand) && strtolower($vehicle->brand) === strtolower($brand->name)) {
+                                            $isSelected = true;
+                                        }
+                                    @endphp
+                                    <option value="{{ $brand->id }}" {{ $isSelected ? 'selected' : '' }}>{{ $brand->name }}</option>
                                 @endforeach
                             </select>
                             @error('brand_id')
@@ -207,6 +215,18 @@
 
                         <!-- New Image Preview Container -->
                         <div id="newImagePreview" class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+                    </div>
+
+                    <!-- Featured Request Section -->
+                    <div class="bg-gray-700 rounded-lg p-6 mt-6">
+                        <h3 class="text-lg font-semibold text-white mb-4">Featured Vehicle Request</h3>
+                        <div class="flex items-center">
+                            <input type="checkbox" id="request_featured" name="request_featured" class="h-4 w-4 text-custom-red focus:ring-custom-red border-gray-300 rounded">
+                            <label for="request_featured" class="ml-2 block text-sm text-gray-300">
+                                Request this vehicle to be featured on the homepage
+                            </label>
+                        </div>
+                        <p class="mt-2 text-xs text-gray-400">Featured vehicles get priority placement and increased visibility.</p>
                     </div>
 
                     <div class="flex justify-end space-x-3">

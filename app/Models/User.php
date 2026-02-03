@@ -85,9 +85,12 @@ class User extends Authenticatable
 
     public function getUnreadMessagesCount()
     {
-        $messages = $this->isSeller()
-            ? $this->receivedMessages()->where('status', '!=', 'closed')->get()
-            : $this->messages()->where('status', '!=', 'closed')->get();
+        $messages = Message::where(function ($query) {
+            $query->where('buyer_id', $this->id)
+                ->orWhere('seller_id', $this->id);
+        })
+            ->where('status', '!=', 'closed')
+            ->get();
 
         $unreadCount = 0;
         foreach ($messages as $message) {

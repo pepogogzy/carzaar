@@ -27,7 +27,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('dashboard'));
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void
@@ -50,5 +50,41 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest();
         $response->assertRedirect('/');
+    }
+
+    public function test_users_are_redirected_to_correct_dashboard_based_on_role(): void
+    {
+        // Test buyer redirection
+        $buyer = User::factory()->create(['account_type' => 'buyer']);
+        $this->post('/login', [
+            'email' => $buyer->email,
+            'password' => 'password',
+        ]);
+        $response = $this->get('/dashboard');
+        $response->assertRedirect(route('buyer.dashboard'));
+
+        // Logout
+        $this->post('/logout');
+
+        // Test seller redirection
+        $seller = User::factory()->create(['account_type' => 'seller']);
+        $this->post('/login', [
+            'email' => $seller->email,
+            'password' => 'password',
+        ]);
+        $response = $this->get('/dashboard');
+        $response->assertRedirect(route('seller.dashboard'));
+
+        // Logout
+        $this->post('/logout');
+
+        // Test admin redirection
+        $admin = User::factory()->create(['is_admin' => true, 'account_type' => 'buyer']);
+        $this->post('/login', [
+            'email' => $admin->email,
+            'password' => 'password',
+        ]);
+        $response = $this->get('/dashboard');
+        $response->assertRedirect(route('admin.dashboard'));
     }
 }

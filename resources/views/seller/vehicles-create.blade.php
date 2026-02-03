@@ -5,7 +5,7 @@
                 <h1 class="text-2xl font-bold text-white">Add New Vehicle</h1>
                 <p class="mt-2 text-gray-400">List your vehicle for sale</p>
 
-                <form action="{{ route('seller.vehicles.store') }}" method="POST" class="mt-6 space-y-6" enctype="multipart/form-data">
+                <form action="{{ route('seller.vehicles.store') }}" method="POST" class="mt-6 space-y-6" enctype="multipart/form-data" onsubmit="console.log('Form submitted'); return true;">
         @csrf
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
@@ -155,11 +155,18 @@
                         <div id="imagePreview" class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4"></div>
                     </div>
 
+                    <div class="flex items-center">
+                        <input type="checkbox" name="request_featured" id="request_featured" class="h-4 w-4 text-custom-red bg-gray-700 border-gray-600 rounded focus:ring-custom-red focus:ring-2">
+                        <label for="request_featured" class="ml-2 block text-sm text-gray-300">
+                            Request featured status for this vehicle
+                        </label>
+                    </div>
+
                     <div class="flex justify-end">
                         <a href="{{ route('seller.dashboard') }}" class="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition duration-200 mr-4">
                             Cancel
                         </a>
-                        <button type="submit" class="px-4 py-2 bg-custom-red text-white rounded-lg hover:bg-custom-red-dark transition duration-200">
+                        <button type="submit" class="px-4 py-2 bg-custom-red text-white rounded-lg hover:bg-custom-red-dark transition duration-200" onclick="console.log('Submit button clicked');">
                             List Vehicle
                         </button>
                     </div>

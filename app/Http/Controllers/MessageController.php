@@ -36,7 +36,7 @@ class MessageController extends Controller
             return back()->with('info', 'You already have an active message for this vehicle.');
         }
 
-        Message::create([
+        $message = Message::create([
             'vehicle_id' => $vehicle->id,
             'buyer_id' => Auth::user()->id,
             'seller_id' => $vehicle->user_id,
@@ -74,19 +74,15 @@ class MessageController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->isSeller()) {
-            // Show messages received by this seller
-            $messages = Message::where('seller_id', $user->id)
-                ->with(['vehicle', 'buyer'])
-                ->latest()
-                ->get();
-        } else {
-            // Show messages sent by this buyer
-            $messages = Message::where('buyer_id', $user->id)
-                ->with(['vehicle', 'seller'])
-                ->latest()
-                ->get();
-        }
+        // Show messages where user is either buyer or seller
+        $messages = Message::where(function ($query) use ($user) {
+            $query->where('buyer_id', $user->id)
+                ->orWhere('seller_id', $user->id);
+        })
+            ->where('status', '!=', 'closed')
+            ->with(['vehicle', 'buyer', 'seller', 'latestReply'])
+            ->latest()
+            ->get();
 
         return view('messages.index', compact('messages'));
     }
@@ -141,9 +137,12 @@ class MessageController extends Controller
     {
         $user = Auth::user();
 
-        $messages = $user->account_type === 'seller'
-            ? $user->receivedMessages()->where('status', '!=', 'closed')->get()
-            : $user->messages()->where('status', '!=', 'closed')->get();
+        $messages = Message::where(function ($query) use ($user) {
+            $query->where('buyer_id', $user->id)
+                ->orWhere('seller_id', $user->id);
+        })
+            ->where('status', '!=', 'closed')
+            ->get();
 
         $unreadCount = 0;
         foreach ($messages as $message) {
