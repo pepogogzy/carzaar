@@ -86,6 +86,9 @@
                 </form>
             </div>
 
+            <!-- Company Profile Section -->
+            @include('profile.partials.company-profile-form')
+
             <!-- Password Change Section -->
             <div class="mt-8 bg-gray-800 rounded-lg shadow border border-gray-700">
                 <div class="p-8">

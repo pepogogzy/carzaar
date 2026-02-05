@@ -134,4 +134,28 @@ class User extends Authenticatable
     {
         return $this->is_admin;
     }
+
+    /**
+     * Get the company logo URL for API responses
+     */
+    public function getCompanyLogoAttribute()
+    {
+        if ($this->isCompanySeller() && $this->companyProfile?->logo) {
+            return asset('storage/logos/'.$this->companyProfile->logo);
+        }
+
+        return null;
+    }
+
+    /**
+     * Add company seller info to array output
+     */
+    public function toArray()
+    {
+        $array = parent::toArray();
+        $array['is_company_seller'] = $this->isCompanySeller();
+        $array['company_logo'] = $this->company_logo;
+
+        return $array;
+    }
 }

@@ -39,7 +39,7 @@
                     <div class="flex items-center space-x-2">
                         <span class="text-sm text-gray-400">Talking with:</span>
                         <span class="px-3 py-1 bg-custom-red text-white rounded-full text-sm font-medium">
-                            {{ auth()->user()->isSeller() ? $message->buyer->name : $message->seller->name }}
+                            {{ auth()->user()->id === $message->seller_id ? $message->buyer->name : $message->seller->name }}
                         </span>
                         {{-- Show review button when messaging a seller (but not reviewing yourself) --}}
                         @if($message->seller->isSeller() && auth()->user()->id === $message->buyer_id)
@@ -58,11 +58,16 @@
                 <!-- Initial Message -->
                 <div class="flex items-start space-x-3 {{ $message->buyer_id === auth()->user()->id ? 'flex-row-reverse space-x-reverse' : '' }}">
                     <div class="flex-shrink-0">
-                        <div class="w-10 h-10 {{ $message->buyer_id === auth()->user()->id ? 'bg-green-600' : 'bg-blue-600' }} rounded-full flex items-center justify-center">
-                            <span class="text-white font-semibold text-sm">
-                                {{ substr($message->buyer->name, 0, 1) }}
-                            </span>
-                        </div>
+                        @if($message->buyer->isCompanySeller() && $message->buyer->companyProfile?->logo)
+                            <img src="{{ asset('storage/logos/' . $message->buyer->companyProfile->logo) }}"
+                                 alt="{{ $message->buyer->name }}" class="w-10 h-10 rounded-full object-cover">
+                        @else
+                            <div class="w-10 h-10 {{ $message->buyer_id === auth()->user()->id ? 'bg-green-600' : 'bg-blue-600' }} rounded-full flex items-center justify-center">
+                                <span class="text-white font-semibold text-sm">
+                                    {{ substr($message->buyer->name, 0, 1) }}
+                                </span>
+                            </div>
+                        @endif
                     </div>
                     <div class="flex-1 max-w-xs lg:max-w-md">
                         <div class="bg-gray-700 rounded-lg p-3">
@@ -76,11 +81,16 @@
                 @foreach($message->replies()->with('user')->orderBy('created_at')->get() as $reply)
                     <div class="flex items-start space-x-3 {{ $reply->user_id === auth()->user()->id ? 'flex-row-reverse space-x-reverse' : '' }}">
                         <div class="flex-shrink-0">
-                            <div class="w-10 h-10 {{ $reply->user_id === auth()->user()->id ? 'bg-green-600' : 'bg-blue-600' }} rounded-full flex items-center justify-center">
-                                <span class="text-white font-semibold text-sm">
-                                    {{ substr($reply->user->name, 0, 1) }}
-                                </span>
-                            </div>
+                            @if($reply->user->isCompanySeller() && $reply->user->companyProfile?->logo)
+                                <img src="{{ asset('storage/logos/' . $reply->user->companyProfile->logo) }}"
+                                     alt="{{ $reply->user->name }}" class="w-10 h-10 rounded-full object-cover">
+                            @else
+                                <div class="w-10 h-10 {{ $reply->user_id === auth()->user()->id ? 'bg-green-600' : 'bg-blue-600' }} rounded-full flex items-center justify-center">
+                                    <span class="text-white font-semibold text-sm">
+                                        {{ substr($reply->user->name, 0, 1) }}
+                                    </span>
+                                </div>
+                            @endif
                         </div>
                         <div class="flex-1 max-w-xs lg:max-w-md">
                             <div class="bg-gray-700 rounded-lg p-3">
@@ -292,11 +302,14 @@
             const messageHtml = `
                 <div class="flex items-start space-x-3 ${isOwnMessage ? 'flex-row-reverse space-x-reverse' : ''}">
                     <div class="flex-shrink-0">
-                        <div class="w-10 h-10 ${isOwnMessage ? 'bg-green-600' : 'bg-blue-600'} rounded-full flex items-center justify-center">
-                            <span class="text-white font-semibold text-sm">
-                                ${reply.user ? reply.user.name.charAt(0) : '?'}
-                            </span>
-                        </div>
+                        ${reply.user && reply.user.is_company_seller && reply.user.company_logo ?
+                            `<img src="${reply.user.company_logo}" alt="${reply.user.name}" class="w-10 h-10 rounded-full object-cover">` :
+                            `<div class="w-10 h-10 ${isOwnMessage ? 'bg-green-600' : 'bg-blue-600'} rounded-full flex items-center justify-center">
+                                <span class="text-white font-semibold text-sm">
+                                    ${reply.user ? reply.user.name.charAt(0) : '?'}
+                                </span>
+                            </div>`
+                        }
                     </div>
                     <div class="flex-1 max-w-xs lg:max-w-md">
                         <div class="bg-gray-700 rounded-lg p-3">
@@ -397,6 +410,8 @@
                 alert('Comment must be at least 10 characters long');
                 return;
             }
+
+            console.log("seller: ", formData.get('seller_id'));
 
             fetch('{{ route("reviews.store") }}', {
                 method: 'POST',

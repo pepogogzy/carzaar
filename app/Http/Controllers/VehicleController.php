@@ -71,6 +71,11 @@ class VehicleController extends Controller
             $query->where('model', 'like', "%{$request->model}%");
         }
 
+        // Filter by horsepower
+        if ($request->filled('min_horsepower')) {
+            $query->where('horse_power', '>=', $request->min_horsepower);
+        }
+
         // Sort functionality
         $sort = $request->get('sort', 'created_at');
         $order = $request->get('order', 'desc');
@@ -118,13 +123,13 @@ class VehicleController extends Controller
 
         // Check if vehicle is in user's wishlist (for buyers only)
         $isSaved = false;
-        if (auth()->check() && auth()->user()->isBuyer()) {
-            $isSaved = \App\Models\Wishlist::where('user_id', auth()->user()->id)
+        if (\Illuminate\Support\Facades\Auth::check() && \Illuminate\Support\Facades\Auth::user()->isBuyer()) {
+            $isSaved = \App\Models\Wishlist::where('user_id', \Illuminate\Support\Facades\Auth::user()->id)
                 ->where('vehicle_id', $vehicle->id)
                 ->exists();
         }
 
-        Log::info('vehicle '.$vehicle->id.' [ '.auth()->user()->id.' == '.$vehicle->user_id.' ] hasFeatureRequest: '.$hasFeatureRequest);
+        Log::info('vehicle '.$vehicle->id.' [ '.(\Illuminate\Support\Facades\Auth::check() ? \Illuminate\Support\Facades\Auth::user()->id : 'guest').' == '.$vehicle->user_id.' ] hasFeatureRequest: '.$hasFeatureRequest);
 
         return view('vehicles.show', compact('vehicle', 'hasFeatureRequest', 'isSaved'));
     }
@@ -188,6 +193,10 @@ class VehicleController extends Controller
 
         if ($request->filled('location')) {
             $query->where('location', 'like', "%{$request->location}%");
+        }
+
+        if ($request->filled('min_horsepower')) {
+            $query->where('horse_power', '>=', $request->min_horsepower);
         }
 
         if ($request->filled('electric_only')) {
@@ -313,7 +322,15 @@ class VehicleController extends Controller
         // Get all brands for dropdown
         $brands = Brand::orderBy('name')->get();
 
-        return view('seller.vehicles-edit', compact('vehicle', 'brands'));
+        $selectedBrandId = old('brand_id', $vehicle->brand_id);
+
+        if (!$selectedBrandId && $vehicle->brand) {
+            $selectedBrandId = $brands
+                ->first(fn($b) => strcasecmp($b->name, $vehicle->brand) === 0)
+                ?->id;
+        }
+
+        return view('seller.vehicles-edit', compact('vehicle', 'brands', 'selectedBrandId'));
     }
 
     public function update(UpdateVehicleRequest $request, Vehicle $vehicle)

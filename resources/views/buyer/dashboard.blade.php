@@ -27,7 +27,7 @@
                     </div>
 
                     <a href="{{ route('messages.index') }}" class="block bg-gray-700 p-4 rounded-lg border border-gray-600 hover:bg-gray-600 transition-colors duration-200 cursor-pointer">
-                        <h3 class="text-lg font-semibold text-white">Messages Sent</h3>
+                        <h3 class="text-lg font-semibold text-white">Chats</h3>
                         <p class="text-3xl font-bold text-blue-400 mt-2">
                             {{ auth()->user()->messages()->count() ?? 0 }}
                         </p>

@@ -37,6 +37,8 @@ class StoreVehicleRequest extends FormRequest
             'price' => ['required', 'numeric', 'min:0'],
             'location' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:5000'],
+            'horse_power' => ['nullable', 'integer', 'min:0', 'max:2000'],
+            'engine_displacement' => ['nullable', 'integer', 'min:0', 'max:10000'],
             'images' => ['nullable', 'array', 'max:10'],
             'images.*' => ['nullable', 'image', 'mimes:jpeg,jpg,png,gif', 'max:10240'],
             'request_featured' => ['sometimes', 'boolean'],

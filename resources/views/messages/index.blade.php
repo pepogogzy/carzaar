@@ -22,27 +22,7 @@
                                                 <h3 class="text-lg font-semibold text-white">
                                                     {{ auth()->user()->id === $message->buyer_id ? $message->seller->name : $message->buyer->name }}
                                                 </h3>
-                                                @php
-                                                    $displayStatus = 'replied';
-                                                    $statusClass = 'bg-blue-900 text-blue-200';
-                                                    
-                                                    // Check if current user sent the initial message
-                                                    $currentUserIsSender = auth()->user()->id === $message->buyer_id;
-                                                    
-                                                    if ($currentUserIsSender && $message->status === 'new') {
-                                                        $displayStatus = 'sent';
-                                                        $statusClass = 'bg-green-900 text-green-200';
-                                                    } elseif ($message->hasUnreadRepliesForUser(auth()->user()->id)) {
-                                                        $displayStatus = 'unread';
-                                                        $statusClass = 'bg-red-900 text-red-200';
-                                                    } elseif ($message->status === 'new') {
-                                                        $displayStatus = 'new';
-                                                        $statusClass = 'bg-yellow-900 text-yellow-200';
-                                                    } elseif ($message->status === 'closed') {
-                                                        $displayStatus = 'closed';
-                                                        $statusClass = 'bg-gray-900 text-gray-400';
-                                                    }
-                                                @endphp
+                                                @php([$displayStatus, $statusClass] = $message->statusBadgeFor(auth()->id()))
                                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $statusClass }}">
                                                     {{ ucfirst($displayStatus) }}
                                                 </span>

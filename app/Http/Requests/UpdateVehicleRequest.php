@@ -29,6 +29,8 @@ class UpdateVehicleRequest extends FormRequest
             'location' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:5000'],
             'status' => ['sometimes', 'string', Rule::in(['active', 'inactive'])],
+            'horse_power' => ['nullable', 'integer', 'min:0', 'max:2000'],
+            'engine_displacement' => ['nullable', 'integer', 'min:0', 'max:10000'],
             'images' => ['sometimes', 'array', 'max:10'],
             'images.*' => ['image', 'mimes:jpeg,jpg,png,gif', 'max:10240'],
         ];

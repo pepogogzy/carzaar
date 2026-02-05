@@ -27,6 +27,8 @@ return new class extends Migration
             $table->integer('doors');
             $table->integer('seats');
             $table->decimal('price', 10, 2);
+            $table->integer('engine_displacement');
+            $table->integer('horse_power');
             $table->string('location');
             $table->text('description');
             $table->boolean('is_featured')->default(false);

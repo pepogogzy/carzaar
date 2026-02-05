@@ -94,6 +94,18 @@
                                 <span class="text-gray-400 text-sm">Transmission</span>
                                 <div class="font-semibold text-white">{{ ucfirst($vehicle->transmission) }}</div>
                             </div>
+                            @if($vehicle->horse_power)
+                                <div class="bg-gray-700 p-3 rounded border border-gray-600">
+                                    <span class="text-gray-400 text-sm">Horse Power</span>
+                                    <div class="font-semibold text-white">{{ number_format($vehicle->horse_power) }} HP</div>
+                                </div>
+                            @endif
+                            @if($vehicle->engine_displacement)
+                                <div class="bg-gray-700 p-3 rounded border border-gray-600">
+                                    <span class="text-gray-400 text-sm">Engine Displacement</span>
+                                    <div class="font-semibold text-white">{{ number_format($vehicle->engine_displacement) }} cc</div>
+                                </div>
+                            @endif
                             <div class="bg-gray-700 p-3 rounded border border-gray-600">
                                 <span class="text-gray-400 text-sm">Color</span>
                                 <div class="font-semibold text-white">{{ ucfirst($vehicle->color) }}</div>

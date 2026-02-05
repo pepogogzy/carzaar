@@ -29,7 +29,7 @@
                         <p class="text-sm text-gray-400 mt-2">View active listings →</p>
                     </a>
                     <a href="{{ route('messages.index') }}" class="block bg-gray-700 p-4 rounded-lg border border-gray-600 hover:bg-gray-600 transition-colors duration-200 cursor-pointer">
-                        <h3 class="text-lg font-semibold text-white">Messages</h3>
+                        <h3 class="text-lg font-semibold text-white">Chats</h3>
                         <p class="text-3xl font-bold text-custom-red mt-2">{{ auth()->user()->receivedMessages()->count() }}</p>
                         <p class="text-sm text-gray-400 mt-2">View messages →</p>
                     </a>

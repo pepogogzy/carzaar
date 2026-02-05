@@ -104,7 +104,7 @@
 
                 <!-- Filter Grid -->
                 <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
-                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-4">
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-4">
                         <!-- Brand -->
                         <div>
                             <label class="block text-xs font-medium text-gray-400 mb-2">Brand</label>
@@ -160,6 +160,12 @@
                                 <option value="75000">75,000 €</option>
                                 <option value="100000">100,000 €</option>
                             </select>
+                        </div>
+
+                        <!-- Horsepower From -->
+                        <div>
+                            <label class="block text-xs font-medium text-gray-400 mb-2">Horsepower From</label>
+                            <input type="number" name="min_horsepower" placeholder="Any" min="0" onchange="updateVehicleCount()" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-sm focus:ring-2 focus:ring-custom-red focus:outline-none placeholder-gray-500">
                         </div>
                     </div>
 
@@ -351,6 +357,11 @@
         var priceSelect = form.querySelector('select[name="max_price"]');
         if (priceSelect && priceSelect.value) {
             params.append('max_price', priceSelect.value);
+        }
+
+        var horsepowerInput = form.querySelector('input[name="min_horsepower"]');
+        if (horsepowerInput && horsepowerInput.value) {
+            params.append('min_horsepower', horsepowerInput.value);
         }
 
         var locationInput = form.querySelector('input[name="location"]');

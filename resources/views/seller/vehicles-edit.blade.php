@@ -27,20 +27,15 @@
 
                         <div>
                             <label class="block text-sm font-medium text-gray-300">Brand</label>
-                            <select name="brand_id" class="mt-1 block w-full bg-gray-700 text-white border-gray-600 rounded-lg focus:border-custom-red focus:ring-custom-red" required>
+                            <select name="brand_id" required class="mt-1 block w-full bg-gray-700 text-white border-gray-600 rounded-lg focus:border-custom-red focus:ring-custom-red">
                                 <option value="">Select Brand</option>
                                 @foreach($brands as $brand)
-                                    @php
-                                        $isSelected = false;
-                                        if ($vehicle->brand_id === $brand->id) {
-                                            $isSelected = true;
-                                        } elseif (is_null($vehicle->brand_id) && !empty($vehicle->brand) && strtolower($vehicle->brand) === strtolower($brand->name)) {
-                                            $isSelected = true;
-                                        }
-                                    @endphp
-                                    <option value="{{ $brand->id }}" {{ $isSelected ? 'selected' : '' }}>{{ $brand->name }}</option>
+                                    <option value="{{ $brand->id }}" @selected((int)$selectedBrandId === (int)$brand->id)>
+                                        {{ $brand->name }}
+                                    </option>
                                 @endforeach
                             </select>
+
                             @error('brand_id')
                                 <p class="mt-1 text-sm text-red-400">{{ $message }}</p>
                             @enderror
@@ -66,6 +61,22 @@
                             <label class="block text-sm font-medium text-gray-300">Mileage</label>
                             <input type="number" name="mileage" value="{{ $vehicle->mileage }}" min="0" class="mt-1 block w-full bg-gray-700 text-white border-gray-600 rounded-lg focus:border-custom-red focus:ring-custom-red" required>
                             @error('mileage')
+                                <p class="mt-1 text-sm text-red-400">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300">Horse Power</label>
+                            <input type="number" name="horse_power" value="{{ $vehicle->horse_power ?? '' }}" min="0" max="2000" class="mt-1 block w-full bg-gray-700 text-white border-gray-600 rounded-lg focus:border-custom-red focus:ring-custom-red" placeholder="e.g., 150">
+                            @error('horse_power')
+                                <p class="mt-1 text-sm text-red-400">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300">Engine Displacement (cc)</label>
+                            <input type="number" name="engine_displacement" value="{{ $vehicle->engine_displacement ?? '' }}" min="0" max="10000" class="mt-1 block w-full bg-gray-700 text-white border-gray-600 rounded-lg focus:border-custom-red focus:ring-custom-red" placeholder="e.g., 2000">
+                            @error('engine_displacement')
                                 <p class="mt-1 text-sm text-red-400">{{ $message }}</p>
                             @enderror
                         </div>
@@ -339,40 +350,40 @@
         });
 
         let activeToasts = [];
-        
+
         function showSuccessMessage(message) {
             const toast = document.createElement('div');
             toast.className = 'fixed bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg transform transition-all duration-300 translate-y-full opacity-0 z-50';
             toast.textContent = message;
-            
+
             // Calculate bottom position based on existing toasts
             const toastIndex = activeToasts.length;
             const bottomOffset = 16 + (toastIndex * 80); // 16px base + 80px per toast
             toast.style.bottom = `${bottomOffset}px`;
             toast.style.right = '16px';
-            
+
             document.body.appendChild(toast);
             activeToasts.push(toast);
-            
+
             // Animate in
             setTimeout(() => {
                 toast.classList.remove('translate-y-full', 'opacity-0');
                 toast.classList.add('translate-y-0', 'opacity-100');
             }, 100);
-            
+
             // Remove after 3 seconds
             setTimeout(() => {
                 toast.classList.add('translate-y-full', 'opacity-0');
-                
+
                 // Remove from active toasts array
                 const index = activeToasts.indexOf(toast);
                 if (index > -1) {
                     activeToasts.splice(index, 1);
                 }
-                
+
                 // Reposition remaining toasts
                 repositionToasts();
-                
+
                 setTimeout(() => {
                     if (toast.parentNode) {
                         toast.parentNode.removeChild(toast);
@@ -380,7 +391,7 @@
                 }, 300);
             }, 3000);
         }
-        
+
         function repositionToasts() {
             activeToasts.forEach((toast, index) => {
                 const bottomOffset = 16 + (index * 80); // 16px base + 80px per toast

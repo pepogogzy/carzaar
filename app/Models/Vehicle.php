@@ -28,6 +28,8 @@ class Vehicle extends Model
         'description',
         'is_featured',
         'views',
+        'horse_power',
+        'engine_displacement',
     ];
 
     protected $casts = [

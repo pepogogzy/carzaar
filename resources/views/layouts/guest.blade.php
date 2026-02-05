@@ -36,6 +36,9 @@
             .focus\:ring-custom-red:focus {
                 --tw-ring-color: #fc0008;
             }
+            .file\:text-custom-red::file-selector-button {
+                color: #fc0008 !important;
+            }
         </style>
     </head>
     <body class="font-sans antialiased bg-gray-900">
@@ -95,8 +98,8 @@
             </nav>
 
             <!-- Auth Content -->
-            <div class="min-h-screen flex flex-col sm:justify-center items-center pt-20 sm:pt-0">
-                <div class="w-full sm:max-w-md px-6 py-4 bg-gray-800 border border-gray-700 shadow-lg overflow-hidden sm:rounded-lg">
+            <div class="min-h-screen flex flex-col items-center pt-20">
+                <div class="w-full sm:max-w-3xl px-6 py-4 bg-gray-800 border border-gray-700 shadow-lg overflow-hidden sm:rounded-lg">
                     {{ $slot }}
                 </div>
             </div>

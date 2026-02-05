@@ -5,19 +5,22 @@
             <div class="flex items-start justify-between">
                 <div class="flex items-start space-x-4">
                     <!-- Seller Avatar -->
-                    <div class="w-20 h-20 bg-custom-red rounded-full flex items-center justify-center">
-                        <span class="text-white font-semibold text-2xl">
-                            {{ substr($seller->name, 0, 1) }}
-                        </span>
-                    </div>
+                    @if($seller->isCompanySeller() && $seller->companyProfile?->logo)
+                        <img src="{{ asset('storage/logos/' . $seller->companyProfile->logo) }}" 
+                             alt="{{ $seller->name }}" class="w-20 h-20 rounded-full object-cover border-2 border-gray-600">
+                    @else
+                        <div class="w-20 h-20 bg-custom-red rounded-full flex items-center justify-center">
+                            <span class="text-white font-semibold text-2xl">
+                                {{ substr($seller->name, 0, 1) }}
+                            </span>
+                        </div>
+                    @endif
 
                     <!-- Seller Info -->
                     <div class="flex-1">
                         <h1 class="text-2xl font-bold text-white mb-2">{{ $seller->name }}</h1>
 
-                        @if($seller->isCompanySeller() && $seller->companyProfile)
-                            <p class="text-lg text-gray-300 mb-2">{{ $seller->companyProfile->company_name }}</p>
-                        @endif
+
 
                         <div class="flex items-center space-x-4 text-sm text-gray-400">
                             <span>Seller ID: #{{ str_pad($seller->id, 6, '0', STR_PAD_LEFT) }}</span>
@@ -27,21 +30,7 @@
                             @endif
                         </div>
 
-                        @if($seller->companyProfile && $seller->companyProfile->total_reviews > 0)
-                            <div class="flex items-center mt-3">
-                                <div class="text-xl mr-3">
-                                    {!! $seller->companyProfile->star_display !!}
-                                </div>
-                                <div>
-                                    <div class="text-white font-semibold">
-                                        {{ $seller->companyProfile->formatted_rating }}/5
-                                    </div>
-                                    <div class="text-sm text-gray-400">
-                                        {{ $seller->companyProfile->total_reviews }} review{{ $seller->companyProfile->total_reviews != 1 ? 's' : '' }}
-                                    </div>
-                                </div>
-                            </div>
-                        @endif
+
                     </div>
                 </div>
             </div>
@@ -96,11 +85,6 @@
         <div class="bg-gray-800 rounded-lg border border-gray-700 p-6">
             <h2 class="text-xl font-semibold text-white mb-6">
                 Reviews
-                @if($seller->companyProfile && $seller->companyProfile->total_reviews > 0)
-                    <span class="text-sm text-gray-400 font-normal">
-                        ({{ $seller->companyProfile->total_reviews }} review{{ $seller->companyProfile->total_reviews != 1 ? 's' : '' }})
-                    </span>
-                @endif
             </h2>
 
             <div id="reviews-container" class="space-y-4">
@@ -260,11 +244,14 @@
                     <div class="bg-gray-700 rounded-lg p-4">
                         <div class="flex items-start justify-between mb-3">
                             <div class="flex items-center space-x-3">
-                                <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
-                                    <span class="text-white font-semibold text-sm">
-                                        ${review.reviewer ? review.reviewer.name.charAt(0) : '?'}
-                                    </span>
-                                </div>
+                                ${review.reviewer && review.reviewer.is_company_seller && review.reviewer.company_logo ? 
+                                    `<img src="${review.reviewer.company_logo}" alt="${review.reviewer.name}" class="w-10 h-10 rounded-full object-cover">` :
+                                    `<div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                                        <span class="text-white font-semibold text-sm">
+                                            ${review.reviewer ? review.reviewer.name.charAt(0) : '?'}
+                                        </span>
+                                    </div>`
+                                }
                                 <div>
                                     <div class="font-semibold text-white">
                                         ${review.reviewer ? review.reviewer.name : 'Anonymous'}

@@ -62,6 +62,22 @@
                         </div>
 
                         <div>
+                            <label class="block text-sm font-medium text-gray-300">Horse Power</label>
+                            <input type="number" name="horse_power" min="0" max="2000" class="mt-1 block w-full bg-gray-700 text-white border-gray-600 rounded-lg focus:border-custom-red focus:ring-custom-red" placeholder="e.g., 150">
+                            @error('horse_power')
+                                <p class="mt-1 text-sm text-red-400">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300">Engine Displacement (cc)</label>
+                            <input type="number" name="engine_displacement" min="0" max="10000" class="mt-1 block w-full bg-gray-700 text-white border-gray-600 rounded-lg focus:border-custom-red focus:ring-custom-red" placeholder="e.g., 2000">
+                            @error('engine_displacement')
+                                <p class="mt-1 text-sm text-red-400">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
                             <label class="block text-sm font-medium text-gray-300">Fuel Type</label>
                             <select name="fuel_type" class="mt-1 block w-full bg-gray-700 text-white border-gray-600 rounded-lg focus:border-custom-red focus:ring-custom-red" required>
                                 <option value="">Select Fuel Type</option>

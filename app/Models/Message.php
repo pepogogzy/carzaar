@@ -102,4 +102,29 @@ class Message extends Model
             ->where('is_read', false)
             ->exists();
     }
+
+    public function statusBadgeFor(int $userId): array
+    {
+        $currentUserIsSender = $userId === $this->buyer_id;
+
+        $displayStatus = 'replied';
+        $statusClass = 'bg-blue-900 text-blue-200';
+
+        if ($currentUserIsSender && $this->status === 'new') {
+            $displayStatus = 'sent';
+            $statusClass = 'bg-green-900 text-green-200';
+        } elseif ($this->hasUnreadRepliesForUser($userId)) {
+            $displayStatus = 'unread';
+            $statusClass = 'bg-red-900 text-red-200';
+        } elseif ($this->status === 'new') {
+            $displayStatus = 'new';
+            $statusClass = 'bg-yellow-900 text-yellow-200';
+        } elseif ($this->status === 'closed') {
+            $displayStatus = 'closed';
+            $statusClass = 'bg-gray-900 text-gray-400';
+        }
+
+        return [$displayStatus, $statusClass];
+    }
+
 }

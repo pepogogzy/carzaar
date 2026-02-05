@@ -14,17 +14,11 @@ return new class extends Migration
         Schema::create('company_profiles', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->string('company_name');
-            $table->string('registration_number')->nullable();
-            $table->string('vat_number')->nullable();
             $table->text('address');
             $table->string('city');
             $table->string('postal_code');
             $table->string('website')->nullable();
-            $table->text('description')->nullable();
             $table->string('logo')->nullable();
-            $table->decimal('rating', 3, 2)->default(0.00);
-            $table->integer('total_reviews')->default(0);
             $table->timestamps();
         });
     }

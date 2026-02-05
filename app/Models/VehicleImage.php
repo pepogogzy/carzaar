@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Support\Facades\Storage;
 
 class VehicleImage extends Model
 {
@@ -24,5 +26,18 @@ class VehicleImage extends Model
     public function vehicle()
     {
         return $this->belongsTo(Vehicle::class);
+    }
+
+    public function imageUrl(): Attribute
+    {
+        return Attribute::get(function () {
+            $path = $this->image_path;
+
+            if (!$path) return null;
+            if (str_starts_with($path, 'http')) return $path;
+            if (str_starts_with($path, '/storage/')) return $path;
+
+            return Storage::url($path);
+        });
     }
 }

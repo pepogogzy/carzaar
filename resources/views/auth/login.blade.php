@@ -6,9 +6,7 @@
         </div>
     @endif
 
-    <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div class="bg-gray-800 py-8 px-4 shadow sm:rounded-lg sm:px-10 border border-gray-700">
-            <form class="space-y-6" method="POST" action="{{ route('login') }}">
+    <form class="space-y-6" method="POST" action="{{ route('login') }}">
                 @csrf
 
                 <!-- Email Address -->
@@ -60,7 +58,5 @@
                         {{ __('Log in') }}
                     </button>
                 </div>
-            </form>
-        </div>
-    </div>
+    </form>
 </x-guest-layout>

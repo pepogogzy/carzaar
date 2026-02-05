@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('vehicle_id')->constrained()->onDelete('cascade');
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->enum('status', ['pending', 'approved', 'denied'])->default('pending');
+            $table->enum('status', ['pending', 'approved', 'denied', 'revoked'])->default('pending');
             $table->text('admin_notes')->nullable();
             $table->timestamp('requested_at')->useCurrent();
             $table->timestamp('processed_at')->nullable();

@@ -12,7 +12,7 @@
                     </a>
                 </div>
             </div>
-            
+
             <div class="p-6">
                 <div class="bg-gray-700 rounded-lg border border-gray-600 overflow-hidden">
                     <div class="overflow-x-auto">
@@ -32,29 +32,13 @@
                                     <tr class="hover:bg-gray-600 transition-colors cursor-pointer" onclick="window.location.href='/vehicles/{{ $vehicle->id }}'">
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <div class="flex items-center">
-                                                <div class="flex-shrink-0 h-10 w-10">
-                                                    @if($vehicle->images->count() > 0)
-                                                        @php
-                                                            $imagePath = $vehicle->images->first()->image_path;
-                                                            // Handle both full URLs and storage paths
-                                                            if (str_starts_with($imagePath, 'http')) {
-                                                                $imageUrl = $imagePath;
-                                                            } elseif (str_starts_with($imagePath, '/storage/')) {
-                                                                $imageUrl = $imagePath;
-                                                            } else {
-                                                                $imageUrl = Storage::url($imagePath);
-                                                            }
-                                                        @endphp
-                                                        <img src="{{ $imageUrl }}" 
-                                                             alt="{{ $vehicle->make }} {{ $vehicle->model }}" 
-                                                             class="h-10 w-10 rounded object-cover"
-                                                             onerror="this.src='/storage/default_car_icon.png';">
-                                                    @else
-                                                        <img src="/storage/default_car_icon.png" 
-                                                             alt="{{ $vehicle->make }} {{ $vehicle->model }}" 
-                                                             class="h-10 w-10 rounded object-cover">
-                                                    @endif
-                                                </div>
+                                                <img
+                                                    src="{{ $vehicle->images->first()?->image_url ?? asset('storage/default_car_icon.png') }}"
+                                                    alt="{{ $vehicle->make }} {{ $vehicle->model }}"
+                                                    class="h-10 w-10 shrink-0 rounded object-cover"
+                                                    onerror="this.src='{{ asset('storage/default_car_icon.png') }}';"
+                                                />
+
                                                 <div class="ml-4">
                                                     <div class="text-sm font-medium text-white">{{ $vehicle->make }} {{ $vehicle->model }}</div>
                                                     <div class="text-sm text-gray-400">{{ $vehicle->year }} • {{ $vehicle->mileage }} miles</div>
@@ -67,8 +51,8 @@
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-white">${{ number_format($vehicle->price) }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">
-                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
-                                                {{ $vehicle->status == 'active' ? 'bg-green-100 text-green-800' : 
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
+                                                {{ $vehicle->status == 'active' ? 'bg-green-100 text-green-800' :
                                                    ($vehicle->status == 'sold' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800') }}">
                                                 {{ ucfirst($vehicle->status) }}
                                             </span>
