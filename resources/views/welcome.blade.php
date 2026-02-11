@@ -225,7 +225,7 @@
                                 <div class="bg-gray-800 rounded-xl shadow-md hover:shadow-xl transition duration-300 overflow-hidden border border-gray-700 h-full flex flex-col">
                                     <div class="relative h-48 bg-gray-700 flex-shrink-0">
                                         @if($vehicle->primaryImage)
-                                            <img src="{{ $vehicle->primaryImage->image_path }}"
+                                            <img src="{{ $vehicle->primaryImage->image_url }}"
                                                  alt="{{ $vehicle->title }}"
                                                  class="w-full h-full object-cover">
                                         @else

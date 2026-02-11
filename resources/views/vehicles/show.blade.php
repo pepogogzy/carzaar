@@ -11,8 +11,8 @@
                                 <!-- Main image – clickable to open lightbox -->
                                 <div class="aspect-w-16 aspect-h-9 bg-gray-900 rounded-lg overflow-hidden cursor-pointer"
                                      onclick="openLightbox(0)">
-                                    <img id="mainImage"
-                                         src="{{ $vehicle->images->first()->image_path }}"
+                                     <img id="mainImage"
+                                         src="{{ $vehicle->images->first()->image_url }}"
                                          alt="{{ $vehicle->title }}"
                                          class="w-full h-full object-cover object-center transition-transform hover:scale-105">
                                 </div>
@@ -22,7 +22,7 @@
                                     @foreach($vehicle->images->take(10) as $image)
                                         <div class="relative w-full aspect-[4/3] bg-gray-900 rounded overflow-hidden cursor-pointer hover:opacity-75 transition-opacity border-2 border-transparent hover:border-custom-red"
                                              onclick="openLightbox({{ $loop->iteration - 1 }})">
-                                            <img src="{{ $image->image_path }}"
+                                            <img src="{{ $image->image_url }}"
                                                  alt="{{ $vehicle->title }}"
                                                  class="absolute inset-0 w-full h-full object-cover object-center">
                                         </div>
@@ -410,7 +410,7 @@
 
     <!-- Scripts -->
     <script>
-        const images = @json($vehicle->images->pluck('image_path')->toArray());
+        const images = @json($vehicle->images->map(fn($img) => $img->image_url)->toArray());
         let currentIndex = 0;
         let scale = 1;
 

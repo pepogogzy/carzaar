@@ -10,11 +10,9 @@ class VehicleSeeder extends Seeder
 {
     public function run(): void
     {
-        // If you have FK constraints, consider disabling FK checks around truncate.
         DB::table('vehicles')->truncate();
 
         $vehicles = [
-            // 1) Toyota Camry (keep, normalize engine displacement)
             [
                 'title' => '2019 Toyota Camry XSE V6',
                 'brand' => 'Toyota',
@@ -28,15 +26,14 @@ class VehicleSeeder extends Seeder
                 'seats' => 5,
                 'price' => 24500,
                 'horse_power' => 301,
-                'engine_displacement' => 3500, // kept as "3.5L class" in cc
+                'engine_displacement' => 3500,
                 'location' => 'Los Angeles, CA',
                 'description' => 'Well-maintained 2019 Toyota Camry XSE V6 in excellent condition. Features include navigation, backup camera, premium sound system, and alloy wheels. Single owner, clean title, recently serviced.',
                 'status' => 'active',
-                'is_featured' => true,
+                'is_featured' => false,
                 'views' => 1250,
             ],
 
-            // 2) Honda CR-V Hybrid (your displacement was wrong; hybrid is 2.0L in most trims)
             [
                 'title' => '2021 Honda CR-V Hybrid EX',
                 'brand' => 'Honda',
@@ -54,11 +51,10 @@ class VehicleSeeder extends Seeder
                 'location' => 'San Diego, CA',
                 'description' => '2021 Honda CR-V Hybrid - Low mileage! Excellent fuel economy, spacious interior, Honda Sensing safety suite, Apple CarPlay/Android Auto. Garage kept, non-smoker.',
                 'status' => 'active',
-                'is_featured' => true,
+                'is_featured' => false,
                 'views' => 2100,
             ],
 
-            // 3) BMW 330i (close enough; keep)
             [
                 'title' => '2022 BMW 3 Series 330i',
                 'brand' => 'BMW',
@@ -76,11 +72,10 @@ class VehicleSeeder extends Seeder
                 'location' => 'San Francisco, CA',
                 'description' => 'Luxury 2022 BMW 3 Series 330i in pristine condition. M Sport package, panoramic sunroof, premium leather interior, advanced driver assistance features. Clean CarFax available.',
                 'status' => 'active',
-                'is_featured' => true,
+                'is_featured' => false,
                 'views' => 3400,
             ],
 
-            // 4) Ford F-150 3.0 Power Stroke diesel (keep)
             [
                 'title' => '2020 Ford F-150 Lariat 3.0 Power Stroke',
                 'brand' => 'Ford',
@@ -102,7 +97,6 @@ class VehicleSeeder extends Seeder
                 'views' => 1800,
             ],
 
-            // 5) Tesla Model 3 (keep; engine_displacement 0 for EV is fine)
             [
                 'title' => '2023 Tesla Model 3 Standard Range',
                 'brand' => 'Tesla',
@@ -124,7 +118,6 @@ class VehicleSeeder extends Seeder
                 'views' => 5600,
             ],
 
-            // 6) Mercedes C300 (keep, fix to 2.0L 255 hp)
             [
                 'title' => '2018 Mercedes-Benz C-Class C300',
                 'brand' => 'Mercedes-Benz',
@@ -146,7 +139,6 @@ class VehicleSeeder extends Seeder
                 'views' => 1950,
             ],
 
-            // 7) Audi Q5 (keep, fix to common 45 TFSI: 2.0L 261 hp)
             [
                 'title' => '2022 Audi Q5 Premium Plus 45 TFSI quattro',
                 'brand' => 'Audi',
@@ -164,11 +156,10 @@ class VehicleSeeder extends Seeder
                 'location' => 'Chicago, IL',
                 'description' => 'Audi Q5 Premium Plus with Quattro all-wheel drive. Virtual cockpit, premium audio, panoramic sunroof. Garage kept.',
                 'status' => 'active',
-                'is_featured' => true,
+                'is_featured' => false,
                 'views' => 2890,
             ],
 
-            // 8) VW Tiguan (keep)
             [
                 'title' => '2017 Volkswagen Tiguan SEL 4Motion',
                 'brand' => 'Volkswagen',
@@ -190,7 +181,6 @@ class VehicleSeeder extends Seeder
                 'views' => 1450,
             ],
 
-            // 9) Hyundai Santa Fe (your displacement was oddly 2350; normalize to 2.5L class)
             [
                 'title' => '2020 Hyundai Santa Fe Limited AWD',
                 'brand' => 'Hyundai',
@@ -212,7 +202,6 @@ class VehicleSeeder extends Seeder
                 'views' => 1680,
             ],
 
-            // 10) Nissan Rogue (keep)
             [
                 'title' => '2019 Nissan Rogue SV',
                 'brand' => 'Nissan',
@@ -234,9 +223,6 @@ class VehicleSeeder extends Seeder
                 'views' => 2130,
             ],
 
-            // 11) REPLACED your BMW X5 with BMW X3 3.0i (requested model name; using common modern spec style)
-            // Note: "X3 3.0i" is an older naming; modern equivalent is X3 M40i (3.0L) or older E83 3.0i.
-            // If you want a specific generation/year, tell me and I’ll lock it precisely.
             [
                 'title' => '2018 BMW X3 3.0i',
                 'brand' => 'BMW',
@@ -249,8 +235,8 @@ class VehicleSeeder extends Seeder
                 'doors' => 5,
                 'seats' => 5,
                 'price' => 32900,
-                'horse_power' => 248,          // if you meant "30i" trim; 2.0L 248 hp [web:43]
-                'engine_displacement' => 2000,  // [web:43]
+                'horse_power' => 248,
+                'engine_displacement' => 2000,
                 'location' => 'Los Angeles, CA',
                 'description' => 'BMW X3 in great condition with premium package, parking sensors, and leather interior. Clean title.',
                 'status' => 'active',
@@ -258,7 +244,6 @@ class VehicleSeeder extends Seeder
                 'views' => 4200,
             ],
 
-            // 12) BMW 440i (keep)
             [
                 'title' => '2020 BMW 440i Convertible',
                 'brand' => 'BMW',
@@ -280,7 +265,6 @@ class VehicleSeeder extends Seeder
                 'views' => 3100,
             ],
 
-            // 13) Audi A4 (keep)
             [
                 'title' => '2022 Audi A4 Premium quattro',
                 'brand' => 'Audi',
@@ -302,7 +286,6 @@ class VehicleSeeder extends Seeder
                 'views' => 2800,
             ],
 
-            // 14) Audi RS 6 Avant (keep, your specs were correct; validate 591 hp / 4.0L)
             [
                 'title' => '2021 Audi RS 6 Avant',
                 'brand' => 'Audi',
@@ -324,7 +307,6 @@ class VehicleSeeder extends Seeder
                 'views' => 6500,
             ],
 
-            // 15) Toyota RAV4 Hybrid (keep)
             [
                 'title' => '2022 Toyota RAV4 Hybrid Limited',
                 'brand' => 'Toyota',
@@ -346,7 +328,6 @@ class VehicleSeeder extends Seeder
                 'views' => 2200,
             ],
 
-            // 16) Toyota Tacoma (keep)
             [
                 'title' => '2020 Toyota Tacoma TRD Off-Road',
                 'brand' => 'Toyota',
@@ -360,7 +341,7 @@ class VehicleSeeder extends Seeder
                 'seats' => 5,
                 'price' => 38500,
                 'horse_power' => 278,
-                'engine_displacement' => 3500, // if V6; change to 2700 only if you intend the I4 trim
+                'engine_displacement' => 3500,
                 'location' => 'Denver, CO',
                 'description' => 'Capable Tacoma TRD Off-Road. 4x4, locking rear differential, skid plates, off-road suspension. Ready for adventure.',
                 'status' => 'active',
@@ -388,7 +369,7 @@ class VehicleSeeder extends Seeder
             'status' => 'active',
             'is_featured' => true,
             'views' => 4400,
-        ]; // Specs: 2.9L / 505 hp [web:7]
+        ];
 
         $vehicles[15] = [
             'title' => '2022 INFINITI QX80',
@@ -409,15 +390,17 @@ class VehicleSeeder extends Seeder
             'status' => 'active',
             'is_featured' => false,
             'views' => 2600,
-        ]; // Specs: 5.6L / 400 hp [web:8]
-
-        // Get a user ID for the vehicles (use first existing user)
-        $userId = DB::table('users')->value('id') ?? 1;
+        ];
 
         foreach ($vehicles as $vehicleData) {
             $brand = DB::table('brands')->where('name', $vehicleData['brand'])->first();
 
-            $vehicleData['user_id'] = $userId;
+            $sellerId = DB::table('users')
+                ->where('account_type', 'seller')
+                ->inRandomOrder()
+                ->value('id') ?? 1;
+
+            $vehicleData['user_id'] = $sellerId;
             $vehicleData['brand_id'] = $brand ? $brand->id : null;
 
             Vehicle::create($vehicleData);

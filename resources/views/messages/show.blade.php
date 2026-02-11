@@ -27,7 +27,7 @@
                 <div class="flex items-center space-x-4">
                     <a href="{{ route('vehicles.show', $message->vehicle) }}" class="block hover:opacity-75 transition-opacity">
                         @if($message->vehicle->primaryImage)
-                            <img src="{{ $message->vehicle->primaryImage->image_path }}" alt="{{ $message->vehicle->title }}" class="w-16 h-16 object-cover rounded-lg">
+                            <img src="{{ $message->vehicle->primaryImage->image_url }}" alt="{{ $message->vehicle->title }}" class="w-16 h-16 object-cover rounded-lg">
                         @else
                             <img src="{{ asset('storage/default_car_icon.png') }}" alt="No image available" class="w-16 h-16 bg-gray-700 rounded-lg object-contain p-2">
                         @endif

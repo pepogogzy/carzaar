@@ -17,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'account_type' => \App\Http\Middleware\AccountType::class,
             'admin' => \App\Http\Middleware\Admin::class,
         ]);
+
+        $middleware->web(\App\Http\Middleware\ForceVehicleSellerUpdate::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

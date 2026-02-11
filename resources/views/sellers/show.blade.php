@@ -115,7 +115,7 @@
                         <div class="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden hover:border-custom-red transition-colors">
                             <a href="{{ route('vehicles.show', $vehicle) }}" class="block">
                                 @if($vehicle->primaryImage)
-                                    <img src="{{ $vehicle->primaryImage->image_path }}"
+                                    <img src="{{ $vehicle->primaryImage->image_url }}"
                                          alt="{{ $vehicle->title }}"
                                          class="w-full h-48 object-cover">
                                 @else

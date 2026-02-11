@@ -1,59 +1,147 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Carzaar - Automotive Marketplace Platform
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A comprehensive Laravel-based automotive marketplace that connects vehicle buyers and sellers. Carzaar provides a robust platform for individuals and dealerships to list vehicles, while offering buyers advanced search capabilities and direct communication with sellers.
 
-## About Laravel
+## Live Demo
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Visit the live application at: [https://carzaar.onrender.com](https://carzaar.onrender.com)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+*Note: This deployment uses free hosting, so initial boot times may be slow and performance may vary during peak usage.*
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Docker Container**: Available at [Docker Hub](https://hub.docker.com/repository/docker/gogzy/carzaar-laravel-deploy/general)
 
-## Learning Laravel
+The application is containerized using nginx-php-fpm with automated composer optimizations and is hosted on Render with managed PostgreSQL, auto-deployment from GitHub, SSL certificates, and CDN for static assets.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Platform Screenshots
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Homepage
+![Homepage](images/home.png)
 
-## Laravel Sponsors
+### Vehicle Browse & Search
+![Browse Vehicles](images/browse.png)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### Vehicle Details
+![Vehicle Show Page](images/vehichle_show.png)
 
-### Premium Partners
+### Seller Dashboard
+![Seller Dashboard](images/seller_dashboard.png)
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### Messaging System
+![Messages](images/messages.png)
 
-## Contributing
+### Vehicle Management
+![Vehicle Edit](images/edit1.png)
+![Advanced Vehicle Edit](images/edit2.png)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Features
 
-## Code of Conduct
+### Core Platform
+- **Advanced Vehicle Search**: Filter by brand, model, price range, year, mileage, fuel type, location, and more
+- **User Role System**: Separate interfaces for buyers, sellers (individual/company), and administrators
+- **Responsive Design**: Modern, mobile-friendly interface built with Tailwind CSS
+- **Real-time Communication**: Integrated messaging system between buyers and sellers
+- **Review System**: Seller reputation management through buyer ratings and reviews
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### For Buyers
+- **Vehicle Discovery**: Browse comprehensive vehicle listings with detailed specifications
+- **Wishlist Management**: Save favorite vehicles for later viewing
+- **Direct Messaging**: Communicate directly with sellers about specific vehicles
+- **Search Filters**: Real-time search with dynamic count updates
+- **Seller Reviews**: Make informed decisions based on seller ratings and feedback
 
-## Security Vulnerabilities
+### For Sellers
+- **Vehicle Management**: Create, edit, and manage vehicle listings with comprehensive details
+- **Multi-image Support**: Upload and manage multiple vehicle photos with primary image selection
+- **Company Profiles**: Dealership sellers can create detailed business profiles
+- **Featured Listings**: Apply for premium placement on the homepage
+- **Inquiry Management**: Handle and respond to buyer messages efficiently
+- **Performance Analytics**: Track vehicle view statistics
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### For Administrators
+- **Dashboard Overview**: Comprehensive platform statistics and recent activity
+- **User Management**: Oversee all platform users and accounts
+- **Content Moderation**: Monitor vehicle listings and featured requests
+- **Featured Request Approval**: Review and approve premium listing applications
+- **Contact Management**: Handle platform-wide inquiries and support requests
 
-## License
+## Technical Architecture
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Backend
+- **Framework**: Laravel 12
+- **Database**: PostgreSQL with comprehensive migrations
+- **Authentication**: Laravel Breeze
+- **Real-time**: Laravel Reverb for WebSocket functionality
+- **File Storage**: Configurable (local/S3) for vehicle images
+
+### Frontend
+- **Styling**: Tailwind CSS with custom dark theme
+- **Interactivity**: Alpine.js for dynamic user interactions
+- **Asset Building**: Vite for optimized asset compilation
+- **Responsive Design**: Mobile-first approach with cross-browser compatibility
+
+### Database Design
+The application features a well-structured database with models for:
+- Users with role-based access control
+- Vehicles with comprehensive specifications
+- Vehicle images with primary and ordering support
+- Brands and manufacturer management
+- Messaging system with threaded conversations
+- Reviews and rating calculations
+- Featured request workflow
+- Wishlist management
+- Company profiles for dealerships
+
+## Key Features in Detail
+
+### Vehicle Specifications
+Each vehicle listing includes:
+- Basic Information: Make, model, year, price, mileage
+- Technical Details: Fuel type, transmission, color, doors, seats
+- Performance: Horsepower, engine specifications
+- Location: Geographic location for local searches
+- Media: Multiple high-quality images with primary image selection
+
+### Communication System
+- **Threaded Messaging**: Organized conversations between buyers and sellers
+- **Read/Unread Status**: Track message status for better communication
+- **Real-time Updates**: Instant notifications for new messages
+- **Message Management**: Reply, delete, and organize conversations
+
+### Featured Listings
+- **Premium Placement**: Promoted vehicles on the homepage carousel
+- **Approval Workflow**: Admin-controlled featured request system
+- **Enhanced Visibility**: Increased exposure for premium listings
+- **Performance Tracking**: Monitor featured listing effectiveness
+
+### Search and Discovery
+- **Dynamic Filtering**: Real-time search results with live count updates
+- **Multiple Criteria**: Search by various vehicle attributes simultaneously
+- **Brand Management**: Comprehensive vehicle manufacturer database
+- **Location-based Search**: Find vehicles in specific geographic areas
+
+## Installation & Deployment
+
+### Quick Start with Docker
+The application is containerized for easy deployment:
+
+```bash
+docker pull gogzy/carzaar-laravel-deploy:latest
+docker run -p 80:80 -e DB_CONNECTION=pgsql -e DB_HOST=your-db-host -e DB_DATABASE=carzaar -e DB_USERNAME=your-username -e DB_PASSWORD=your-password carzaar-laravel-deploy:latest
+```
+
+### Manual Installation
+
+#### Prerequisites
+- PHP 8.2+
+- Composer
+- Node.js and npm
+- PostgreSQL database
+
+#### Setup Steps
+1. Clone the repository
+2. Install dependencies: `composer install` and `npm install`
+3. Configure environment variables
+4. Run database migrations: `php artisan migrate`
+5. Seed the database: `php artisan db:seed`
+6. Build assets: `npm run build`
+7. Start the development server: `php artisan serve`

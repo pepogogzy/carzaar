@@ -39,7 +39,7 @@
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <div class="flex items-center">
                                                 @if($vehicle->primaryImage)
-                                                    <img src="{{ $vehicle->primaryImage->image_path }}" alt="{{ $vehicle->title }}" class="h-12 w-12 rounded object-cover mr-4">
+                                                    <img src="{{ $vehicle->primaryImage->image_url }}" alt="{{ $vehicle->title }}" class="h-12 w-12 rounded object-cover mr-4">
                                                 @else
                                                     <img src="{{ asset('storage/default_car_icon.png') }}" alt="No image available" class="h-12 w-12 bg-gray-700 rounded mr-4 object-contain p-1">
                                                 @endif

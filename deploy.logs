@@ -1,0 +1,53 @@
+2026-02-07T10:58:59.764143639Z ==> No open HTTP ports detected on 0.0.0.0, continuing to scan...
+2026-02-07T10:59:49.042310571Z    INFO  Route cache cleared successfully.
+2026-02-07T10:59:49.042315371Z
+2026-02-07T10:59:51.433186328Z
+2026-02-07T10:59:51.43321105Z    INFO  Compiled views cleared successfully.
+2026-02-07T10:59:51.43321489Z
+2026-02-07T10:59:51.53317492Z Optimizing for production...
+2026-02-07T10:59:54.434207794Z
+2026-02-07T10:59:54.434228975Z    INFO  Configuration cached successfully.
+2026-02-07T10:59:54.434233075Z
+2026-02-07T11:00:02.115488468Z ==> No open HTTP ports detected on 0.0.0.0, continuing to scan...
+2026-02-07T11:00:03.235234806Z
+2026-02-07T11:00:03.236234848Z
+2026-02-07T11:00:03.23625254Z    INFO  Blade templates cached successfully.
+2026-02-07T11:00:03.236271221Z
+2026-02-07T11:00:03.33943775Z Creating cache table...
+2026-02-07T11:00:05.24711611Z
+2026-02-07T11:00:05.247150992Z    ERROR  Migration already exists.
+2026-02-07T11:00:05.247153542Z
+2026-02-07T11:00:07.165384998Z 2026-02-07 11:00:07,165 WARN No file matches via include "/etc/supervisor/conf.d/*.conf"
+2026-02-07T11:00:07.165411769Z 2026-02-07 11:00:07,165 INFO Set uid to user 0 succeeded
+2026-02-07T11:00:07.237946513Z 2026-02-07 11:00:07,237 INFO RPC interface 'supervisor' initialized
+2026-02-07T11:00:07.237966924Z 2026-02-07 11:00:07,237 CRIT Server 'unix_http_server' running without any HTTP authentication checking
+2026-02-07T11:00:07.238204859Z 2026-02-07 11:00:07,237 INFO supervisord started with pid 1
+2026-02-07T11:00:08.241752157Z 2026-02-07 11:00:08,241 INFO spawned: 'php-fpm' with pid 8554
+2026-02-07T11:00:08.244673049Z 2026-02-07 11:00:08,244 INFO spawned: 'nginx' with pid 8555
+2026-02-07T11:00:08.444059596Z 2026/02/07 11:00:08 [notice] 8555#8555: using the "epoll" event method
+2026-02-07T11:00:08.444084157Z 2026/02/07 11:00:08 [notice] 8555#8555: nginx/1.24.0
+2026-02-07T11:00:08.444087228Z 2026/02/07 11:00:08 [notice] 8555#8555: OS: Linux 6.8.0-1043-aws
+2026-02-07T11:00:08.444091008Z 2026/02/07 11:00:08 [notice] 8555#8555: getrlimit(RLIMIT_NOFILE): 1048576:1048576
+2026-02-07T11:00:08.451020779Z 2026/02/07 11:00:08 [notice] 8555#8555: start worker processes
+2026-02-07T11:00:08.451310497Z 2026/02/07 11:00:08 [notice] 8555#8555: start worker process 8556
+2026-02-07T11:00:08.451316298Z 2026/02/07 11:00:08 [notice] 8555#8555: start worker process 8557
+2026-02-07T11:00:08.451319258Z 2026/02/07 11:00:08 [notice] 8555#8555: start worker process 8558
+2026-02-07T11:00:08.451321588Z 2026/02/07 11:00:08 [notice] 8555#8555: start worker process 8559
+2026-02-07T11:00:08.451323808Z 2026/02/07 11:00:08 [notice] 8555#8555: start worker process 8560
+2026-02-07T11:00:08.451367531Z 2026/02/07 11:00:08 [notice] 8555#8555: start worker process 8561
+2026-02-07T11:00:08.451584124Z 2026/02/07 11:00:08 [notice] 8555#8555: start worker process 8562
+2026-02-07T11:00:08.451791167Z 2026/02/07 11:00:08 [notice] 8555#8555: start worker process 8563
+2026-02-07T11:00:08.951533165Z [07-Feb-2026 11:00:08] NOTICE: fpm is running, pid 8554
+2026-02-07T11:00:08.954643908Z [07-Feb-2026 11:00:08] NOTICE: ready to handle connections
+2026-02-07T11:00:09.95536271Z 2026-02-07 11:00:09,955 INFO success: php-fpm entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2026-02-07T11:00:09.955392172Z 2026-02-07 11:00:09,955 INFO success: nginx entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2026-02-07T11:00:14.688443975Z ==> Your service is live 🎉
+2026-02-07T11:00:14.885745964Z ==>
+2026-02-07T11:00:14.891878625Z ==> ///////////////////////////////////////////////////////////
+2026-02-07T11:00:14.899422576Z ==>
+2026-02-07T11:00:14.90454936Z ==> Available at your primary URL https://carzaar.onrender.com
+2026-02-07T11:00:14.908854601Z ==>
+2026-02-07T11:00:14.91559416Z ==> ///////////////////////////////////////////////////////////
+2026-02-07T11:05:16.036558175Z ==> Detected service running on port 80
+2026-02-07T11:05:16.246863018Z ==> Docs on specifying a port: https://render.com/docs/web-services#port-binding
+2026-02-07T11:05:16.246863018Z ==> Docs on specifying a port: https://render.com/docs/web-services#port-binding

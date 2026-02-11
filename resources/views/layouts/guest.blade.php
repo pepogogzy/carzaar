@@ -50,7 +50,7 @@
                         <!-- Logo -->
                         <div class="flex-shrink-0">
                             <a href="/" class="flex items-center">
-                                <img src="{{ asset('storage/logo.png') }}"
+                                <img src="{{ asset('logo.png') }}"
                                      alt="Carzaar"
                                      class="max-h-14 w-auto object-contain"
                                      onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">

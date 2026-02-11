@@ -152,4 +152,10 @@ Route::get('/test-featured', function () {
     return 'Test complete';
 });
 
+Route::post('/test-s3', function(Request $request) {
+    Log::info('TEST ROUTE HIT');
+    return response()->json(['test' => 'working']);
+})->middleware('auth');
+
+
 require __DIR__.'/auth.php';

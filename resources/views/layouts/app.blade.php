@@ -53,7 +53,7 @@
                         <!-- Logo -->
                         <div class="flex-shrink-0">
                             <a href="/" class="flex items-center">
-                                <img src="{{ asset('storage/logo.png') }}"
+                                <img src="{{ asset('logo.png') }}"
                                      alt="Carzaar"
                                      class="max-h-14 w-auto object-contain"
                                      onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
@@ -162,6 +162,10 @@
                 </div>
                 <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
                     <p>&copy; {{ date('Y') }} Carzaar. All rights reserved.</p>
+                </div>
+
+                <div class="pt-4 text-center text-gray-400">
+                    <p class="text-custom-red">DISCLAIMER: All data on this site, including images, listings, and seller information, is fictional and provided for demonstration purposes only.</p>
                 </div>
             </div>
         </footer>

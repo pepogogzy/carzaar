@@ -46,7 +46,7 @@
                 <div class="bg-gray-800 rounded-lg shadow-md hover:shadow-xl transition duration-300 overflow-hidden border border-gray-700">
                     <div class="h-48 bg-gray-700 rounded-t-lg flex items-center justify-center">
                         @if($vehicle->primaryImage)
-                            <img src="{{ $vehicle->primaryImage->image_path }}" alt="{{ $vehicle->title }}" class="w-full h-full object-cover rounded-t-lg">
+                            <img src="{{ $vehicle->primaryImage->image_url }}" alt="{{ $vehicle->title }}" class="w-full h-full object-cover rounded-t-lg">
                         @else
                             <img src="{{ asset('storage/default_car_icon.png') }}" alt="No image available" class="w-full h-full object-contain p-8">
                         @endif

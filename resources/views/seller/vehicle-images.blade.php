@@ -66,7 +66,7 @@
                             @foreach($vehicle->images as $image)
                                 <div class="image-item bg-white border rounded-lg overflow-hidden" data-image-id="{{ $image->id }}">
                                     <div class="relative group">
-                                        <img src="{{ $image->image_path }}" alt="{{ $vehicle->title }}" class="w-full h-48 object-cover">
+                                        <img src="{{ $image->image_url }}" alt="{{ $vehicle->title }}" class="w-full h-48 object-cover">
 
                                         @if($image->is_primary)
                                             <span class="absolute top-2 left-2 bg-blue-600 text-white px-2 py-1 rounded text-xs font-semibold">
